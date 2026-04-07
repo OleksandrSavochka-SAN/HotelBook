@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+
+# Build
+dist/
+build/
+
+# IDE
+.vscode/
+*.swp
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Prisma
+server/prisma/*.db
+
+# Logs
+*.log
+
+# Clojure
+clojure-service/target/
+clojure-service/.lein-*
+clojure-service/.nrepl-port
