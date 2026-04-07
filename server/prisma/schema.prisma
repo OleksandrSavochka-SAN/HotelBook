@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// UŻYTKOWNICY
+// ============================================
+
+model User {
+  id            Int       @id @default(autoincrement())
+  email         String    @unique @db.NVarChar(255)
+  password      String    @db.NVarChar(255)
+  firstName     String    @db.NVarChar(100)
+  lastName      String    @db.NVarChar(100)
+  role          String    @default("GUEST") @db.NVarChar(20)
+  walletBalance Float     @default(1000.00)
+  isVerified    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  reservations  Reservation[]
+
+  @@map("users")
+}
+
+// ============================================
+// MIASTA
+// ============================================
+
+model City {
+  id      Int     @id @default(autoincrement())
+  name    String  @unique @db.NVarChar(100)
+  country String  @default("Polska") @db.NVarChar(100)
+
+  hotels  Hotel[]
+
+  @@map("cities")
+}
+
+// ============================================
+// HOTELE
+// ============================================
+
+model Hotel {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.NVarChar(200)
+  description String   @db.NVarChar(2000)
+  address     String   @db.NVarChar(300)
+  stars       Int
+  status      String   @default("ACTIVE") @db.NVarChar(20)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  cityId      Int
+  city        City     @relation(fields: [cityId], references: [id])
+
+  rooms       Room[]
+  photos      HotelPhoto[]
+  amenities   HotelAmenity[]
+
+  @@map("hotels")
+}
+
+// ============================================
+// UDOGODNIENIA
+// ============================================
+
+model Amenity {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique @db.NVarChar(100)
+  icon   String? @db.NVarChar(50)
+
+  hotels HotelAmenity[]
+
+  @@map("amenities")
+}
+
+model HotelAmenity {
+  hotelId   Int
+  amenityId Int
+
+  hotel     Hotel   @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  amenity   Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([hotelId, amenityId])
+  @@map("hotel_amenities")
+}
+
+// ============================================
+// ZDJĘCIA HOTELI
+// ============================================
+
+model HotelPhoto {
+  id       Int    @id @default(autoincrement())
+  url      String @db.NVarChar(500)
+  altText  String @db.NVarChar(200)
+  orderNum Int    @default(0)
+
+  hotelId  Int
+  hotel    Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@map("hotel_photos")
+}
+
+// ============================================
+// POKOJE
+// ============================================
+
+model Room {
+  id            Int    @id @default(autoincrement())
+  type          String @db.NVarChar(20)
+  description   String @db.NVarChar(500)
+  pricePerNight Float
+  capacity      Int
+  maxStay       Int    @default(14)
+  roomNumber    String @db.NVarChar(10)
+
+  hotelId       Int
+  hotel         Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  reservations  Reservation[]
+
+  @@map("rooms")
+}
+
+// ============================================
+// REZERWACJE
+// ============================================
+
+model Reservation {
+  id              Int      @id @default(autoincrement())
+  checkIn         DateTime @db.Date
+  checkOut        DateTime @db.Date
+  totalPrice      Float
+  status          String   @default("PENDING") @db.NVarChar(20)
+  reservationCode String   @unique @db.NVarChar(20)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  userId          Int
+  user            User     @relation(fields: [userId], references: [id])
+
+  roomId          Int
+  room            Room     @relation(fields: [roomId], references: [id])
+
+  @@map("reservations")
+}
