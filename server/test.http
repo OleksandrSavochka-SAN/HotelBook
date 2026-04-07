@@ -1,0 +1,56 @@
+### Health check
+GET http://localhost:3000/api/health
+
+### Rejestracja nowego użytkownika
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@hotelbook.pl",
+  "firstName": "Tomasz",
+  "lastName": "Testowy",
+  "password": "Test123!"
+}
+
+### Logowanie — nowy użytkownik
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@hotelbook.pl",
+  "password": "Test123!"
+}
+
+### Logowanie — admin (z seeda)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@hotelbook.pl",
+  "password": "Admin123!"
+}
+
+### Logowanie — gość (z seeda)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "guest@hotelbook.pl",
+  "password": "Guest123!"
+}
+
+### Logowanie — błędne hasło
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@hotelbook.pl",
+  "password": "zlehaslo"
+}
+
+### Profil — wklej token z logowania poniżej
+GET http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaG90ZWxib29rLnBsIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzc1NTgzMzMzLCJleHAiOjE3NzU2Njk3MzN9.g-i9vN_y9IPW6gYSg5cBgHN0zzIyFvDGzk8wwhwOZyM
+
+### Profil — bez tokena (powinien zwrócić 401)
+GET http://localhost:3000/api/auth/profile
