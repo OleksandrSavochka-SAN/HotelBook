@@ -7,6 +7,9 @@ import RegisterPage from './pages/RegisterPage';
 import HotelListPage from './pages/HotelListPage';
 import HotelDetailPage from './pages/HotelDetailPage';
 import BookingPage from './pages/BookingPage';
+import ProfilePage from './pages/ProfilePage';
+import ReservationsPage from './pages/ReservationsPage';
+import ReservationDetailPage from './pages/ReservationDetailPage';
 
 function App() {
   return (
@@ -20,6 +23,15 @@ function App() {
           <Route path="/hotels/:id" element={<HotelDetailPage />} />
           <Route path="/booking/:roomId" element={
             <ProtectedRoute><BookingPage /></ProtectedRoute>
+          } />
+          <Route path="/profile" element={
+            <ProtectedRoute><ProfilePage /></ProtectedRoute>
+          } />
+          <Route path="/reservations" element={
+            <ProtectedRoute><ReservationsPage /></ProtectedRoute>
+          } />
+          <Route path="/reservations/:id" element={
+            <ProtectedRoute><ReservationDetailPage /></ProtectedRoute>
           } />
         </Routes>
       </AuthProvider>
