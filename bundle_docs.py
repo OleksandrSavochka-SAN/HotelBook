@@ -1,7 +1,7 @@
 import os
 
 # Настройки
-OUTPUT_FILE = "FULL_PROJECT_CONTEXT.md"
+OUTPUT_FILE = "FULL_PROJECT_CONTEXT_STAGE_2.md"
 # Список папок и файлов, которые нужно игнорировать (чтобы не раздувать файл)
 IGNORE_DIRS = {'.git', 'node_modules', 'dist', 'build', 'prisma/migrations', '.venv', 'clojure-service', 'docs'}
 IGNORE_FILES = {'package-lock.json', 'yarn.lock', '.DS_Store', 'FULL_PROJECT_CONTEXT.md', 'bundle_docs.py'}

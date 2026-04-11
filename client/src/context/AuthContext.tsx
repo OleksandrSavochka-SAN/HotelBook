@@ -9,6 +9,8 @@ interface AuthContextType {
   login: (data: LoginRequest) => Promise<void>;
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => void;
+  refreshUser: () => Promise<void>;
+  updateUserLocally: (updates: Partial<User>) => void;
   isAdmin: boolean;
 }
 
@@ -55,10 +57,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
+  const refreshUser = async () => {
+    try {
+      const response = await api.get<{ user: User }>('/auth/profile');
+      const updatedUser = response.data.user;
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      setUser(updatedUser);
+    } catch {
+      // jeśli token wygasł, interceptor w api.ts przekieruje na /login
+    }
+  };
+
+  const updateUserLocally = (updates: Partial<User>) => {
+    if (!user) return;
+    const updated = { ...user, ...updates };
+    localStorage.setItem('user', JSON.stringify(updated));
+    setUser(updated);
+  };
+
   const isAdmin = user?.role === 'ADMIN';
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, register, logout, isAdmin }}>
+    <AuthContext.Provider value={{
+      user, token, isLoading, login, register, logout, refreshUser, updateUserLocally, isAdmin
+    }}>
       {children}
     </AuthContext.Provider>
   );
