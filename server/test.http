@@ -1,7 +1,9 @@
-### Health check
+### ===== HEALTH CHECK =====
 GET http://localhost:3000/api/health
 
-### Rejestracja nowego użytkownika
+### ===== AUTH =====
+
+### Rejestracja
 POST http://localhost:3000/api/auth/register
 Content-Type: application/json
 
@@ -12,16 +14,7 @@ Content-Type: application/json
   "password": "Test123!"
 }
 
-### Logowanie — nowy użytkownik
-POST http://localhost:3000/api/auth/login
-Content-Type: application/json
-
-{
-  "email": "test@hotelbook.pl",
-  "password": "Test123!"
-}
-
-### Logowanie — admin (z seeda)
+### Logowanie admin
 POST http://localhost:3000/api/auth/login
 Content-Type: application/json
 
@@ -30,7 +23,7 @@ Content-Type: application/json
   "password": "Admin123!"
 }
 
-### Logowanie — gość (z seeda)
+### Logowanie gość
 POST http://localhost:3000/api/auth/login
 Content-Type: application/json
 
@@ -39,18 +32,129 @@ Content-Type: application/json
   "password": "Guest123!"
 }
 
-### Logowanie — błędne hasło
-POST http://localhost:3000/api/auth/login
+### Profil (wklej token)
+GET http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiZ3Vlc3RAaG90ZWxib29rLnBsIiwicm9sZSI6IkdVRVNUIiwiaWF0IjoxNzc1OTE0MTIxLCJleHAiOjE3NzYwMDA1MjF9.uMSiutbLG7GKTETeY30zNP1fyalvHk4hXCFb9s5stSk
+
+### ===== MIASTA =====
+GET http://localhost:3000/api/cities
+
+### ===== HOTELE =====
+
+### Lista hoteli
+GET http://localhost:3000/api/hotels
+
+### Hotele w Krakowie
+GET http://localhost:3000/api/hotels?cityId=2
+
+### Hotele 4-5 gwiazdek
+GET http://localhost:3000/api/hotels?stars=4,5
+
+### Hotele z WiFi i basenem
+GET http://localhost:3000/api/hotels?amenities=1,3
+
+### Hotele 100-300 PLN
+GET http://localhost:3000/api/hotels?minPrice=100&maxPrice=300
+
+### Szczegóły hotelu
+GET http://localhost:3000/api/hotels/1
+
+### Pokoje hotelu
+GET http://localhost:3000/api/hotels/1/rooms
+
+### Pokoje z dostępnością
+GET http://localhost:3000/api/hotels/1/rooms?checkIn=2026-05-01&checkOut=2026-05-04
+
+### ===== REZERWACJE (wymagają tokena gościa) =====
+
+### Utwórz rezerwację
+POST http://localhost:3000/api/reservations
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiZ3Vlc3RAaG90ZWxib29rLnBsIiwicm9sZSI6IkdVRVNUIiwiaWF0IjoxNzc1OTE0MTIxLCJleHAiOjE3NzYwMDA1MjF9.uMSiutbLG7GKTETeY30zNP1fyalvHk4hXCFb9s5stSk
 
 {
-  "email": "admin@hotelbook.pl",
-  "password": "zlehaslo"
+  "roomId": 1,
+  "checkIn": "2026-07-01",
+  "checkOut": "2026-07-04"
 }
 
-### Profil — wklej token z logowania poniżej
-GET http://localhost:3000/api/auth/profile
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaG90ZWxib29rLnBsIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzc1NTgzMzMzLCJleHAiOjE3NzU2Njk3MzN9.g-i9vN_y9IPW6gYSg5cBgHN0zzIyFvDGzk8wwhwOZyM
+### Moje rezerwacje
+GET http://localhost:3000/api/reservations
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiZ3Vlc3RAaG90ZWxib29rLnBsIiwicm9sZSI6IkdVRVNUIiwiaWF0IjoxNzc1OTE0MTIxLCJleHAiOjE3NzYwMDA1MjF9.uMSiutbLG7GKTETeY30zNP1fyalvHk4hXCFb9s5stSk
 
-### Profil — bez tokena (powinien zwrócić 401)
-GET http://localhost:3000/api/auth/profile
+### Szczegóły rezerwacji (zmień id)
+GET http://localhost:3000/api/reservations/4
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiZ3Vlc3RAaG90ZWxib29rLnBsIiwicm9sZSI6IkdVRVNUIiwiaWF0IjoxNzc1OTE0MTIxLCJleHAiOjE3NzYwMDA1MjF9.uMSiutbLG7GKTETeY30zNP1fyalvHk4hXCFb9s5stSk
+
+### Anuluj rezerwację (zmień id)
+PATCH http://localhost:3000/api/reservations/4/cancel
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiZ3Vlc3RAaG90ZWxib29rLnBsIiwicm9sZSI6IkdVRVNUIiwiaWF0IjoxNzc1OTE0MTIxLCJleHAiOjE3NzYwMDA1MjF9.uMSiutbLG7GKTETeY30zNP1fyalvHk4hXCFb9s5stSk
+
+### ===== PORTFEL (wymagają tokena) =====
+
+### Doładuj portfel
+PATCH http://localhost:3000/api/user/wallet
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiZ3Vlc3RAaG90ZWxib29rLnBsIiwicm9sZSI6IkdVRVNUIiwiaWF0IjoxNzc1OTE0MTIxLCJleHAiOjE3NzYwMDA1MjF9.uMSiutbLG7GKTETeY30zNP1fyalvHk4hXCFb9s5stSk
+
+{
+  "amount": 500
+}
+
+### ===== ADMIN (wymagają tokena admina) =====
+
+### Dodaj hotel
+POST http://localhost:3000/api/admin/hotels
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaG90ZWxib29rLnBsIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzc1OTE0MjIzLCJleHAiOjE3NzYwMDA2MjN9.-bGmdrL7wW9aZ7br4kYj6hNDfU9LnJtXVR8l3e_tF_g
+
+{
+  "name": "Hotel Testowy",
+  "description": "Opis hotelu testowego",
+  "address": "ul. Testowa 1, Warszawa",
+  "stars": 3,
+  "cityId": 1,
+  "amenityIds": [1, 2, 6]
+}
+
+### Edytuj hotel (zmień id)
+PUT http://localhost:3000/api/admin/hotels/16
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaG90ZWxib29rLnBsIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzc1OTE0MjIzLCJleHAiOjE3NzYwMDA2MjN9.-bGmdrL7wW9aZ7br4kYj6hNDfU9LnJtXVR8l3e_tF_g
+
+{
+  "name": "Hotel Testowy Premium",
+  "stars": 4
+}
+
+### Zmień status hotelu
+PATCH http://localhost:3000/api/admin/hotels/16/status
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaG90ZWxib29rLnBsIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzc1OTE0MjIzLCJleHAiOjE3NzYwMDA2MjN9.-bGmdrL7wW9aZ7br4kYj6hNDfU9LnJtXVR8l3e_tF_g
+
+{
+  "status": "UNAVAILABLE"
+}
+
+### Dodaj pokój do hotelu
+POST http://localhost:3000/api/admin/hotels/16/rooms
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaG90ZWxib29rLnBsIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzc1OTE0MjIzLCJleHAiOjE3NzYwMDA2MjN9.-bGmdrL7wW9aZ7br4kYj6hNDfU9LnJtXVR8l3e_tF_g
+
+{
+  "type": "DOUBLE",
+  "description": "Pokój testowy dwuosobowy",
+  "pricePerNight": 350,
+  "capacity": 2,
+  "maxStay": 14,
+  "roomNumber": "101"
+}
+
+### Edytuj pokój (zmień id)
+PUT http://localhost:3000/api/admin/rooms/46
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaG90ZWxib29rLnBsIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzc1OTE0MjIzLCJleHAiOjE3NzYwMDA2MjN9.-bGmdrL7wW9aZ7br4kYj6hNDfU9LnJtXVR8l3e_tF_g
+
+{
+  "pricePerNight": 400
+}

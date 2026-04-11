@@ -3,6 +3,11 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import prisma from './utils/prisma';
 import authRoutes from './routes/auth';
+import cityRoutes from './routes/cities';
+import hotelRoutes from './routes/hotels';
+import reservationRoutes from './routes/reservations';
+import adminRoutes from './routes/admin';
+import userRoutes from './routes/user';
 
 dotenv.config();
 
@@ -14,6 +19,11 @@ app.use(express.json());
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/cities', cityRoutes);
+app.use('/api/hotels', hotelRoutes);
+app.use('/api/reservations', reservationRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/user', userRoutes);
 
 // Health check
 app.get('/api/health', async (_req, res) => {

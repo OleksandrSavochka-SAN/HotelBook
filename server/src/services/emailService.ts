@@ -1,0 +1,96 @@
+import nodemailer from 'nodemailer';
+
+let transporter: nodemailer.Transporter | null = null;
+
+export async function initEmailService(): Promise<void> {
+  try {
+    const testAccount = await nodemailer.createTestAccount();
+
+    transporter = nodemailer.createTransport({
+      host: testAccount.smtp.host,
+      port: testAccount.smtp.port,
+      secure: testAccount.smtp.secure,
+      auth: {
+        user: testAccount.user,
+        pass: testAccount.pass,
+      },
+    });
+
+    console.log('[Email] Serwis e-mail uruchomiony (Ethereal)');
+    console.log(`[Email] Użytkownik: ${testAccount.user}`);
+  } catch (error) {
+    console.error('[Email] Nie udało się uruchomić serwisu e-mail:', error);
+  }
+}
+
+export async function sendReservationConfirmation(data: {
+  to: string;
+  reservationCode: string;
+  hotelName: string;
+  roomType: string;
+  checkIn: Date;
+  checkOut: Date;
+  totalPrice: number;
+}): Promise<void> {
+  if (!transporter) {
+    console.warn('[Email] Transporter nie zainicjalizowany, pomijam wysyłkę');
+    return;
+  }
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <h1 style="color: #2563eb;">HotelBook — Potwierdzenie rezerwacji</h1>
+      <div style="background: #f3f4f6; padding: 20px; border-radius: 8px;">
+        <p><strong>Numer rezerwacji:</strong> ${data.reservationCode}</p>
+        <p><strong>Hotel:</strong> ${data.hotelName}</p>
+        <p><strong>Typ pokoju:</strong> ${data.roomType}</p>
+        <p><strong>Check-in:</strong> ${data.checkIn.toLocaleDateString('pl-PL')}</p>
+        <p><strong>Check-out:</strong> ${data.checkOut.toLocaleDateString('pl-PL')}</p>
+        <p><strong>Kwota:</strong> ${data.totalPrice.toFixed(2)} PLN</p>
+      </div>
+      <p style="color: #6b7280; margin-top: 16px;">Dziękujemy za rezerwację!</p>
+    </div>
+  `;
+
+  const info = await transporter.sendMail({
+    from: '"HotelBook" <noreply@hotelbook.pl>',
+    to: data.to,
+    subject: `Potwierdzenie rezerwacji ${data.reservationCode}`,
+    html,
+  });
+
+  console.log(`[Email] Potwierdzenie wysłane: ${nodemailer.getTestMessageUrl(info)}`);
+}
+
+export async function sendReservationCancellation(data: {
+  to: string;
+  reservationCode: string;
+  hotelName: string;
+  totalPrice: number;
+}): Promise<void> {
+  if (!transporter) {
+    console.warn('[Email] Transporter nie zainicjalizowany, pomijam wysyłkę');
+    return;
+  }
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <h1 style="color: #dc2626;">HotelBook — Rezerwacja anulowana</h1>
+      <div style="background: #f3f4f6; padding: 20px; border-radius: 8px;">
+        <p><strong>Numer rezerwacji:</strong> ${data.reservationCode}</p>
+        <p><strong>Hotel:</strong> ${data.hotelName}</p>
+        <p><strong>Zwrot środków:</strong> ${data.totalPrice.toFixed(2)} PLN</p>
+      </div>
+      <p style="color: #6b7280; margin-top: 16px;">Środki zostały zwrócone na Twój portfel.</p>
+    </div>
+  `;
+
+  const info = await transporter.sendMail({
+    from: '"HotelBook" <noreply@hotelbook.pl>',
+    to: data.to,
+    subject: `Anulowanie rezerwacji ${data.reservationCode}`,
+    html,
+  });
+
+  console.log(`[Email] Anulowanie wysłane: ${nodemailer.getTestMessageUrl(info)}`);
+}

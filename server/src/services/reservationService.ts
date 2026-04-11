@@ -1,0 +1,193 @@
+import prisma from '../utils/prisma';
+import crypto from 'crypto';
+import { sendReservationConfirmation, sendReservationCancellation } from './emailService';
+
+export class ReservationService {
+
+  static generateCode(): string {
+    const year = new Date().getFullYear();
+    const random = crypto.randomBytes(3).toString('hex').toUpperCase();
+    return `HB-${year}-${random}`;
+  }
+
+  static async create(userId: number, data: { roomId: number; checkIn: string; checkOut: string }) {
+    const checkInDate = new Date(data.checkIn);
+    const checkOutDate = new Date(data.checkOut);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Walidacja dat
+    if (isNaN(checkInDate.getTime()) || isNaN(checkOutDate.getTime())) {
+      throw { status: 400, message: 'Nieprawidłowy format dat' };
+    }
+    if (checkInDate < today) {
+      throw { status: 400, message: 'Data check-in nie może być w przeszłości' };
+    }
+    if (checkInDate >= checkOutDate) {
+      throw { status: 400, message: 'Data check-out musi być późniejsza niż check-in' };
+    }
+
+    // Oblicz liczbę nocy
+    const nights = Math.round((checkOutDate.getTime() - checkInDate.getTime()) / 86400000);
+
+    // Pobierz pokój
+    const room = await prisma.room.findUnique({
+      where: { id: data.roomId },
+      include: { hotel: true },
+    });
+    if (!room) {
+      throw { status: 404, message: 'Pokój nie znaleziony' };
+    }
+    if (room.hotel.status !== 'ACTIVE') {
+      throw { status: 400, message: 'Hotel jest obecnie niedostępny' };
+    }
+
+    // Sprawdź maxStay
+    if (nights > room.maxStay) {
+      throw { status: 400, message: `Maksymalny pobyt to ${room.maxStay} nocy` };
+    }
+
+    // Sprawdź dostępność
+    const conflict = await prisma.reservation.findFirst({
+      where: {
+        roomId: data.roomId,
+        status: { not: 'CANCELLED' },
+        checkIn: { lt: checkOutDate },
+        checkOut: { gt: checkInDate },
+      },
+    });
+    if (conflict) {
+      throw { status: 409, message: 'Pokój jest zajęty w wybranym terminie' };
+    }
+
+    // Oblicz cenę
+    const totalPrice = room.pricePerNight * nights;
+
+    // Sprawdź portfel
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw { status: 404, message: 'Użytkownik nie znaleziony' };
+    }
+    if (user.walletBalance < totalPrice) {
+      throw { status: 400, message: `Niewystarczające środki. Potrzebujesz ${totalPrice.toFixed(2)} PLN, masz ${user.walletBalance.toFixed(2)} PLN` };
+    }
+
+    // Transakcja: utwórz rezerwację + pobierz środki
+    const reservation = await prisma.$transaction(async (tx) => {
+      const newReservation = await tx.reservation.create({
+        data: {
+          checkIn: checkInDate,
+          checkOut: checkOutDate,
+          totalPrice,
+          status: 'CONFIRMED',
+          reservationCode: ReservationService.generateCode(),
+          userId,
+          roomId: data.roomId,
+        },
+        include: {
+          room: { include: { hotel: { include: { city: true } } } },
+        },
+      });
+
+      await tx.user.update({
+        where: { id: userId },
+        data: { walletBalance: { decrement: totalPrice } },
+      });
+
+      return newReservation;
+    });
+
+    // Wyślij e-mail (fire-and-forget)
+    const userForEmail = await prisma.user.findUnique({ where: { id: userId } });
+    sendReservationConfirmation({
+      to: userForEmail!.email,
+      reservationCode: reservation.reservationCode,
+      hotelName: reservation.room.hotel.name,
+      roomType: reservation.room.type,
+      checkIn: reservation.checkIn,
+      checkOut: reservation.checkOut,
+      totalPrice: reservation.totalPrice,
+    }).catch(console.error);
+
+    return reservation;
+  }
+
+  static async getByUserId(userId: number) {
+    return prisma.reservation.findMany({
+      where: { userId },
+      include: {
+        room: { include: { hotel: { include: { city: true } } } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  static async getById(id: number, userId: number) {
+    const reservation = await prisma.reservation.findUnique({
+      where: { id },
+      include: {
+        room: { include: { hotel: { include: { city: true, photos: { take: 1 } } } } },
+      },
+    });
+
+    if (!reservation) {
+      throw { status: 404, message: 'Rezerwacja nie znaleziona' };
+    }
+    if (reservation.userId !== userId) {
+      throw { status: 403, message: 'Brak dostępu do tej rezerwacji' };
+    }
+
+    return reservation;
+  }
+
+  static async cancel(id: number, userId: number) {
+    const reservation = await prisma.reservation.findUnique({ where: { id } });
+
+    if (!reservation) {
+      throw { status: 404, message: 'Rezerwacja nie znaleziona' };
+    }
+    if (reservation.userId !== userId) {
+      throw { status: 403, message: 'Brak dostępu do tej rezerwacji' };
+    }
+    if (reservation.status === 'CANCELLED') {
+      throw { status: 400, message: 'Rezerwacja jest już anulowana' };
+    }
+    if (reservation.status === 'COMPLETED') {
+      throw { status: 400, message: 'Nie można anulować zakończonej rezerwacji' };
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (reservation.checkIn <= today) {
+      throw { status: 400, message: 'Nie można anulować rezerwacji po dacie check-in' };
+    }
+
+    // Transakcja: anuluj + zwróć środki
+    const updated = await prisma.$transaction(async (tx) => {
+      const cancelled = await tx.reservation.update({
+        where: { id },
+        data: { status: 'CANCELLED' },
+        include: {
+          room: { include: { hotel: { include: { city: true } } } },
+        },
+      });
+
+      await tx.user.update({
+        where: { id: userId },
+        data: { walletBalance: { increment: reservation.totalPrice } },
+      });
+
+      return cancelled;
+    });
+    // Wyślij e-mail (fire-and-forget)
+    const userForEmail = await prisma.user.findUnique({ where: { id: userId } });
+    sendReservationCancellation({
+      to: userForEmail!.email,
+      reservationCode: updated.reservationCode,
+      hotelName: updated.room.hotel.name,
+      totalPrice: updated.totalPrice,
+    }).catch(console.error);
+
+    return updated;
+  }
+}
