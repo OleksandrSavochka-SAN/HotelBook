@@ -158,7 +158,7 @@ export default function HotelListPage() {
       <main className="max-w-7xl mx-auto px-4 py-6">
         <div className="flex gap-6">
           {/* Panel filtrów (lewy) */}
-          <aside className="w-64 flex-shrink-0 hidden lg:block">
+          <aside className="w-64 shrink-0 hidden lg:block">
             <div className="bg-white rounded-lg shadow-sm p-4 sticky top-20">
               <h2 className="font-semibold text-gray-800 mb-4">Filtry</h2>
 

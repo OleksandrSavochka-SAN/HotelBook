@@ -33,8 +33,8 @@ export default function HotelCard({ hotel, checkIn, checkOut }: Props) {
       to={hotelLink}
       className="bg-white rounded-lg shadow-sm hover:shadow-md transition overflow-hidden flex flex-col md:flex-row"
     >
-      {/* Zdjęcie (placeholder) */}
-      <div className="w-full md:w-64 h-48 md:h-auto bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center flex-shrink-0">
+      {/* Zdjęcie (placeholder) */} 
+      <div className="w-full md:w-64 h-48 md:h-auto bg-linear-to-br from-blue-100 to-blue-200 flex items-center justify-center shrink-0">
         <span className="text-5xl">🏨</span>
       </div>
 
