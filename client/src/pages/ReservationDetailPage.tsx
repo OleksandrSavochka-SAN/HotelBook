@@ -4,11 +4,12 @@ import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import type { Reservation } from '../types/reservation';
+import { generateVoucherPDF } from '../services/exportService';
 
 export default function ReservationDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { refreshUser } = useAuth();
+  const { refreshUser, user } = useAuth();
 
   const [reservation, setReservation] = useState<Reservation | null>(null);
   const [loading, setLoading] = useState(true);
@@ -51,6 +52,29 @@ export default function ReservationDetailPage() {
     } finally {
       setCancelling(false);
     }
+  };
+
+    const handleDownloadVoucher = () => {
+    if (!reservation) return;
+
+    generateVoucherPDF({
+      reservationCode: reservation.reservationCode,
+      hotelName: reservation.room.hotel.name,
+      hotelAddress: reservation.room.hotel.address || '',
+      cityName: reservation.room.hotel.city?.name || '',
+      roomType: reservation.room.type,
+      roomNumber: reservation.room.roomNumber,
+      checkIn: reservation.checkIn,
+      checkOut: reservation.checkOut,
+      nights: Math.ceil(
+        (new Date(reservation.checkOut).getTime() - new Date(reservation.checkIn).getTime()) /
+          (1000 * 60 * 60 * 24)
+      ),
+      totalPrice: Number(reservation.totalPrice),
+      guestName: `${user?.firstName || ''} ${user?.lastName || ''}`,
+      guestEmail: user?.email || '',
+      status: reservation.status,
+    });
   };
 
   if (loading) {
@@ -149,6 +173,16 @@ export default function ReservationDetailPage() {
                 <p className="font-medium">{formatDate(reservation.checkOut)}</p>
               </div>
             </div>
+          </div>
+
+          {/* Voucher PDF */}
+          <div className="border-t border-gray-100 pt-4 mb-4">
+            <button
+              onClick={handleDownloadVoucher}
+              className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition"
+            >
+              📄 Pobierz voucher PDF
+            </button>
           </div>
 
           {/* Anulowanie */}

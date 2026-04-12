@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import api from '../services/api';
 import type { Reservation } from '../types/reservation';
+import { exportReservationsCSV } from '../services/exportService';
 
 const statusLabels: Record<string, { text: string; color: string }> = {
   PENDING: { text: 'Oczekująca', color: 'bg-yellow-100 text-yellow-800' },
@@ -25,12 +26,37 @@ export default function ReservationsPage() {
 
   const formatDate = (d: string) => new Date(d).toLocaleDateString('pl-PL');
 
+  const handleExportCSV = () => {
+    const csvData = reservations.map((r) => ({
+      reservationCode: r.reservationCode,
+      hotelName: r.room?.hotel?.name || '',
+      cityName: r.room?.hotel?.city?.name || '',
+      roomType: r.room?.type || '',
+      checkIn: r.checkIn,
+      checkOut: r.checkOut,
+      totalPrice: Number(r.totalPrice),
+      status: r.status,
+    }));
+
+    exportReservationsCSV(csvData, `moje-rezerwacje-${new Date().toISOString().split('T')[0]}`);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
 
       <main className="max-w-4xl mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">Moje rezerwacje</h1>
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-2xl font-bold text-gray-800">Moje rezerwacje</h1>
+          {reservations.length > 0 && (
+            <button
+              onClick={handleExportCSV}
+              className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition"
+            >
+              📥 Eksportuj CSV
+            </button>
+          )}
+        </div>
 
         {loading ? (
           <div className="text-center py-12 text-gray-500">Ładowanie...</div>
