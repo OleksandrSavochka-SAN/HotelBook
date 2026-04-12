@@ -94,3 +94,43 @@ export async function sendReservationCancellation(data: {
 
   console.log(`[Email] Anulowanie wysłane: ${nodemailer.getTestMessageUrl(info)}`);
 }
+
+export async function sendCheckInReminder(data: {
+  to: string;
+  reservationCode: string;
+  hotelName: string;
+  hotelAddress: string;
+  roomType: string;
+  checkIn: Date;
+  checkOut: Date;
+}): Promise<void> {
+  if (!transporter) {
+    console.warn('[Email] Transporter nie zainicjalizowany, pomijam wysyłkę');
+    return;
+  }
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <h1 style="color: #f59e0b;">HotelBook — Przypomnienie o check-in</h1>
+      <p>Twój pobyt zbliża się! Oto szczegóły rezerwacji:</p>
+      <div style="background: #fffbeb; padding: 20px; border-radius: 8px; border-left: 4px solid #f59e0b;">
+        <p><strong>Numer rezerwacji:</strong> ${data.reservationCode}</p>
+        <p><strong>Hotel:</strong> ${data.hotelName}</p>
+        <p><strong>Adres:</strong> ${data.hotelAddress}</p>
+        <p><strong>Typ pokoju:</strong> ${data.roomType}</p>
+        <p><strong>Check-in:</strong> ${data.checkIn.toLocaleDateString('pl-PL')}</p>
+        <p><strong>Check-out:</strong> ${data.checkOut.toLocaleDateString('pl-PL')}</p>
+      </div>
+      <p style="color: #6b7280; margin-top: 16px;">Do zobaczenia jutro! Życzymy miłego pobytu.</p>
+    </div>
+  `;
+
+  const info = await transporter.sendMail({
+    from: '"HotelBook" <noreply@hotelbook.pl>',
+    to: data.to,
+    subject: `Przypomnienie: jutro check-in — ${data.reservationCode}`,
+    html,
+  });
+
+  console.log(`[Email] Przypomnienie wysłane: ${nodemailer.getTestMessageUrl(info)}`);
+}

@@ -139,6 +139,7 @@ model Reservation {
   totalPrice      Float
   status          String   @default("PENDING") @db.NVarChar(20)
   reservationCode String   @unique @db.NVarChar(20)
+  reminderSent    Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

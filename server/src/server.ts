@@ -1,5 +1,6 @@
 import app from './app';
 import { initEmailService } from './services/emailService';
+import { startScheduler } from './services/schedulerService';
 
 const PORT = process.env.PORT || 3000;
 
@@ -9,4 +10,7 @@ app.listen(PORT, async () => {
 
   // Inicjalizacja serwisu e-mail
   await initEmailService();
+
+  // Uruchomienie schedulera
+  startScheduler();
 });
