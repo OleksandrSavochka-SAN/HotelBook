@@ -7,5 +7,7 @@ const router = Router();
 router.use(authenticate);
 
 router.patch('/wallet', UserController.topUpWallet);
+router.put('/profile', UserController.updateProfile);
+router.patch('/password', UserController.changePassword);
 
 export default router;

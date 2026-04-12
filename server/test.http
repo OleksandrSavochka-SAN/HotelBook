@@ -172,3 +172,26 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtY
 ### Rezerwacje filtrowane po statusie
 GET http://localhost:3000/api/admin/reservations?status=CONFIRMED&page=1&limit=10
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaG90ZWxib29rLnBsIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzc2MDIzODI5LCJleHAiOjE3NzYxMTAyMjl9.si9Zov4tcY_40mc4vY0lu1KrfiP1bZ2KuYh3IlBVaCI
+
+
+### ===== PROFIL (wymagają tokena) =====
+
+### Edycja profilu
+PUT http://localhost:3000/api/user/profile
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiZ3Vlc3RAaG90ZWxib29rLnBsIiwicm9sZSI6IkdVRVNUIiwiaWF0IjoxNzc2MDI0NTY4LCJleHAiOjE3NzYxMTA5Njh9.653EXIgO5b2loTuz4U9z3NYHRX72xOsXfqhbI19x5Fs
+
+{
+  "firstName": "Jan",
+  "lastName": "Nowak"
+}
+
+### Zmiana hasła
+PATCH http://localhost:3000/api/user/password
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiZ3Vlc3RAaG90ZWxib29rLnBsIiwicm9sZSI6IkdVRVNUIiwiaWF0IjoxNzc2MDI0NTY4LCJleHAiOjE3NzYxMTA5Njh9.653EXIgO5b2loTuz4U9z3NYHRX72xOsXfqhbI19x5Fs
+
+{
+  "currentPassword": "Guest123!",
+  "newPassword": "NewGuest123!"
+}
