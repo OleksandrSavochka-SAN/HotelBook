@@ -3,6 +3,66 @@ import prisma from '../utils/prisma';
 
 export class AdminController {
 
+  // GET /api/admin/hotels — lista WSZYSTKICH hoteli (w tym UNAVAILABLE)
+  static async getAllHotels(_req: Request, res: Response): Promise<void> {
+    try {
+      const hotels = await prisma.hotel.findMany({
+        orderBy: { id: 'asc' },
+        include: {
+          city: true,
+          rooms: true,
+          amenities: { include: { amenity: true } },
+        },
+      });
+
+      res.json(hotels);
+    } catch (error) {
+      console.error('Błąd pobierania hoteli (admin):', error);
+      res.status(500).json({ message: 'Błąd serwera' });
+    }
+  }
+
+  // GET /api/admin/hotels/:id — szczegóły hotelu (admin, każdy status)
+  static async getHotelById(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params;
+
+      const hotel = await prisma.hotel.findUnique({
+        where: { id: Number(id) },
+        include: {
+          city: true,
+          rooms: true,
+          photos: { orderBy: { orderNum: 'asc' } },
+          amenities: { include: { amenity: true } },
+        },
+      });
+
+      if (!hotel) {
+        res.status(404).json({ message: 'Hotel nie znaleziony' });
+        return;
+      }
+
+      res.json(hotel);
+    } catch (error) {
+      console.error('Błąd pobierania hotelu (admin):', error);
+      res.status(500).json({ message: 'Błąd serwera' });
+    }
+  }
+
+  // GET /api/admin/amenities — lista wszystkich udogodnień
+  static async getAllAmenities(_req: Request, res: Response): Promise<void> {
+    try {
+      const amenities = await prisma.amenity.findMany({
+        orderBy: { id: 'asc' },
+      });
+
+      res.json(amenities);
+    } catch (error) {
+      console.error('Błąd pobierania udogodnień:', error);
+      res.status(500).json({ message: 'Błąd serwera' });
+    }
+  }
+
   // POST /api/admin/hotels — dodaj hotel
   static async createHotel(req: Request, res: Response): Promise<void> {
     try {

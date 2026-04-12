@@ -12,6 +12,8 @@ import ProfilePage from './pages/ProfilePage';
 import ReservationsPage from './pages/ReservationsPage';
 import ReservationDetailPage from './pages/ReservationDetailPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminHotelsPage from './pages/admin/AdminHotelsPage';
+import AdminHotelFormPage from './pages/admin/AdminHotelFormPage';
 
 function App() {
   return (
@@ -30,6 +32,9 @@ function App() {
 
           {/* Admin routes */}
           <Route path="/admin" element={<AdminRoute><AdminDashboardPage /></AdminRoute>} />
+          <Route path="/admin/hotels" element={<AdminRoute><AdminHotelsPage /></AdminRoute>} />
+          <Route path="/admin/hotels/new" element={<AdminRoute><AdminHotelFormPage /></AdminRoute>} />
+          <Route path="/admin/hotels/:id/edit" element={<AdminRoute><AdminHotelFormPage /></AdminRoute>} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

@@ -4,12 +4,14 @@ import { authenticate, requireAdmin } from '../middleware/auth';
 
 const router = Router();
 
-// Wszystkie endpointy wymagają admina
 router.use(authenticate);
 router.use(requireAdmin);
 
 router.get('/stats', AdminController.getStats);
 router.get('/reservations', AdminController.getAllReservations);
+router.get('/hotels', AdminController.getAllHotels);
+router.get('/amenities', AdminController.getAllAmenities);
+router.get('/hotels/:id', AdminController.getHotelById);
 router.post('/hotels', AdminController.createHotel);
 router.put('/hotels/:id', AdminController.updateHotel);
 router.patch('/hotels/:id/status', AdminController.updateHotelStatus);
