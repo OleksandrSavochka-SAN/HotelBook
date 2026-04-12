@@ -158,3 +158,17 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtY
 {
   "pricePerNight": 400
 }
+
+### ===== ADMIN STATS =====
+
+### Statystyki dashboardu
+GET http://localhost:3000/api/admin/stats
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaG90ZWxib29rLnBsIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzc2MDIzODI5LCJleHAiOjE3NzYxMTAyMjl9.si9Zov4tcY_40mc4vY0lu1KrfiP1bZ2KuYh3IlBVaCI
+
+### Lista wszystkich rezerwacji (admin)
+GET http://localhost:3000/api/admin/reservations
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaG90ZWxib29rLnBsIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzc2MDIzODI5LCJleHAiOjE3NzYxMTAyMjl9.si9Zov4tcY_40mc4vY0lu1KrfiP1bZ2KuYh3IlBVaCI
+
+### Rezerwacje filtrowane po statusie
+GET http://localhost:3000/api/admin/reservations?status=CONFIRMED&page=1&limit=10
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYWRtaW5AaG90ZWxib29rLnBsIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzc2MDIzODI5LCJleHAiOjE3NzYxMTAyMjl9.si9Zov4tcY_40mc4vY0lu1KrfiP1bZ2KuYh3IlBVaCI

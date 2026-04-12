@@ -8,6 +8,8 @@ const router = Router();
 router.use(authenticate);
 router.use(requireAdmin);
 
+router.get('/stats', AdminController.getStats);
+router.get('/reservations', AdminController.getAllReservations);
 router.post('/hotels', AdminController.createHotel);
 router.put('/hotels/:id', AdminController.updateHotel);
 router.patch('/hotels/:id/status', AdminController.updateHotelStatus);

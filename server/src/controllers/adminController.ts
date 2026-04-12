@@ -245,4 +245,192 @@ export class AdminController {
       res.status(500).json({ message: 'Błąd serwera' });
     }
   }
+
+  // GET /api/admin/stats — statystyki dla dashboardu
+  static async getStats(_req: Request, res: Response): Promise<void> {
+    try {
+      // Łączna liczba rezerwacji
+      const totalReservations = await prisma.reservation.count();
+
+      // Rezerwacje według statusu
+      const reservationsByStatus = await prisma.reservation.groupBy({
+        by: ['status'],
+        _count: { id: true },
+      });
+
+      // Łączne przychody (rezerwacje CONFIRMED + COMPLETED)
+      const revenueResult = await prisma.reservation.aggregate({
+        _sum: { totalPrice: true },
+        where: { status: { in: ['CONFIRMED', 'COMPLETED'] } },
+      });
+      const totalRevenue = revenueResult._sum.totalPrice || 0;
+
+      // Liczba hoteli
+      const totalHotels = await prisma.hotel.count();
+
+      // Liczba pokoi
+      const totalRooms = await prisma.room.count();
+
+      // Liczba użytkowników (gości)
+      const totalUsers = await prisma.user.count({ where: { role: 'GUEST' } });
+
+      // Rezerwacje per miasto
+      const reservationsByCity = await prisma.reservation.findMany({
+        where: { status: { not: 'CANCELLED' } },
+        select: {
+          room: {
+            select: {
+              hotel: {
+                select: {
+                  city: { select: { name: true } },
+                },
+              },
+            },
+          },
+        },
+      });
+
+      const cityMap: Record<string, number> = {};
+      reservationsByCity.forEach((r) => {
+        const cityName = r.room.hotel.city.name;
+        cityMap[cityName] = (cityMap[cityName] || 0) + 1;
+      });
+      const citiesData = Object.entries(cityMap).map(([name, count]) => ({ name, count }));
+
+      // Rezerwacje per miesiąc (ostatnie 12 miesięcy)
+      const twelveMonthsAgo = new Date();
+      twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
+
+      const recentReservations = await prisma.reservation.findMany({
+        where: {
+          createdAt: { gte: twelveMonthsAgo },
+          status: { not: 'CANCELLED' },
+        },
+        select: {
+          createdAt: true,
+          totalPrice: true,
+        },
+      });
+
+      const monthlyMap: Record<string, { count: number; revenue: number }> = {};
+      recentReservations.forEach((r) => {
+        const key = `${r.createdAt.getFullYear()}-${String(r.createdAt.getMonth() + 1).padStart(2, '0')}`;
+        if (!monthlyMap[key]) monthlyMap[key] = { count: 0, revenue: 0 };
+        monthlyMap[key].count += 1;
+        monthlyMap[key].revenue += Number(r.totalPrice);
+      });
+
+      const monthlyData = Object.entries(monthlyMap)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([month, data]) => ({ month, ...data }));
+
+      // Top 5 hoteli (po liczbie rezerwacji)
+      const topHotelsRaw = await prisma.reservation.groupBy({
+        by: ['roomId'],
+        _count: { id: true },
+        where: { status: { not: 'CANCELLED' } },
+        orderBy: { _count: { id: 'desc' } },
+        take: 20,
+      });
+
+      const roomIds = topHotelsRaw.map((r) => r.roomId);
+      const rooms = await prisma.room.findMany({
+        where: { id: { in: roomIds } },
+        select: { id: true, hotel: { select: { id: true, name: true } } },
+      });
+
+      const hotelCountMap: Record<number, { name: string; count: number }> = {};
+      topHotelsRaw.forEach((r) => {
+        const room = rooms.find((rm) => rm.id === r.roomId);
+        if (room) {
+          const hotelId = room.hotel.id;
+          if (!hotelCountMap[hotelId]) {
+            hotelCountMap[hotelId] = { name: room.hotel.name, count: 0 };
+          }
+          hotelCountMap[hotelId].count += r._count.id;
+        }
+      });
+
+      const topHotels = Object.values(hotelCountMap)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5);
+
+      res.json({
+        totalReservations,
+        totalRevenue: Number(totalRevenue),
+        totalHotels,
+        totalRooms,
+        totalUsers,
+        reservationsByStatus: reservationsByStatus.map((s) => ({
+          status: s.status,
+          count: s._count.id,
+        })),
+        citiesData,
+        monthlyData,
+        topHotels,
+      });
+    } catch (error) {
+      console.error('Błąd pobierania statystyk:', error);
+      res.status(500).json({ message: 'Błąd serwera' });
+    }
+  }
+
+  // GET /api/admin/reservations — lista wszystkich rezerwacji (dla admina)
+  static async getAllReservations(req: Request, res: Response): Promise<void> {
+    try {
+      const { status, page = '1', limit = '20' } = req.query;
+
+      const where: Record<string, unknown> = {};
+      if (status && typeof status === 'string') {
+        where.status = status;
+      }
+
+      const pageNum = Math.max(1, Number(page));
+      const limitNum = Math.min(50, Math.max(1, Number(limit)));
+      const skip = (pageNum - 1) * limitNum;
+
+      const [reservations, total] = await Promise.all([
+        prisma.reservation.findMany({
+          where,
+          skip,
+          take: limitNum,
+          orderBy: { createdAt: 'desc' },
+          include: {
+            user: {
+              select: { id: true, email: true, firstName: true, lastName: true },
+            },
+            room: {
+              select: {
+                id: true,
+                type: true,
+                roomNumber: true,
+                pricePerNight: true,
+                hotel: {
+                  select: {
+                    id: true,
+                    name: true,
+                    city: { select: { name: true } },
+                  },
+                },
+              },
+            },
+          },
+        }),
+        prisma.reservation.count({ where }),
+      ]);
+
+      res.json({
+        reservations,
+        pagination: {
+          page: pageNum,
+          limit: limitNum,
+          total,
+          totalPages: Math.ceil(total / limitNum),
+        },
+      });
+    } catch (error) {
+      console.error('Błąd pobierania rezerwacji admina:', error);
+      res.status(500).json({ message: 'Błąd serwera' });
+    }
+  }
 }
