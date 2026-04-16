@@ -195,3 +195,10 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtY
   "currentPassword": "Guest123!",
   "newPassword": "NewGuest123!"
 }
+
+### Rekomendacje (gość)
+GET http://localhost:3000/api/recommendations
+
+### Rekomendacje dla zalogowanego
+GET http://localhost:3000/api/recommendations?limit=3
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiZ3Vlc3RAaG90ZWxib29rLnBsIiwicm9sZSI6IkdVRVNUIiwiaWF0IjoxNzc2MzUyMjQ0LCJleHAiOjE3NzY0Mzg2NDR9.0sE0d7n_MmiKnsNXnY2glkRgx3vgECz8e0hkgB2jrnQ
