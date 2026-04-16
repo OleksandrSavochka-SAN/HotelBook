@@ -1,0 +1,8 @@
+{
+  "hotels": [
+    {"id":1,"name":"Hotel A","stars":5,"minPrice":500,"amenities":["WiFi","Basen"],"reservationsCount":20,"cityId":1,"min-price":500,"reservations-count":20,"city-id":1},
+    {"id":2,"name":"Hotel B","stars":3,"minPrice":200,"amenities":["WiFi"],"reservationsCount":5,"cityId":2,"min-price":200,"reservations-count":5,"city-id":2}
+  ],
+  "preferences":{"preferred-amenities":["WiFi","Basen"],"user-cities":[1]},
+  "topN": 2
+}
