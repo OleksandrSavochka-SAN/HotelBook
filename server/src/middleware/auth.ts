@@ -42,3 +42,22 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction): v
   }
   next();
 }
+
+// Opcjonalna autentykacja — nie odrzuca, jeśli brak tokena
+export function optionalAuth(req: Request, _res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // Brak tokena — kontynuuj bez user
+    return next();
+  }
+
+  try {
+    const token = authHeader.split(' ')[1];
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as any;
+    (req as any).user = decoded;
+  } catch {
+    // Token nieprawidłowy — kontynuuj bez user (nie odrzucaj)
+  }
+  next();
+}

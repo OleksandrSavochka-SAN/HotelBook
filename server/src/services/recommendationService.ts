@@ -39,25 +39,29 @@ export async function getRecommendations(userId?: number, topN = 5) {
     }));
 
   // 3. Preferencje użytkownika (jeśli zalogowany)
-  let preferences = {};
+  let preferences: any = {};
+  let userReservations: any[] = [];
+
   if (userId) {
-    const userReservations = await prisma.reservation.findMany({
+    userReservations = await prisma.reservation.findMany({
       where: { userId, status: { not: 'CANCELLED' } },
       include: { room: { include: { hotel: { include: {
         amenities: { include: { amenity: true } } } } } } },
     });
 
-    const userCities = [...new Set(userReservations.map((r) => r.room.hotel.cityId))];
-    const userAmenities = [...new Set(
-      userReservations.flatMap((r) =>
-        r.room.hotel.amenities.map((a) => a.amenity.name)
-      )
-    )];
+    if (userReservations.length > 0) {
+      const userCities = [...new Set(userReservations.map((r) => r.room.hotel.cityId))];
+      const userAmenities = [...new Set(
+        userReservations.flatMap((r) =>
+          r.room.hotel.amenities.map((a: any) => a.amenity.name)
+        )
+      )];
 
-    preferences = {
-      'preferred-amenities': userAmenities,
-      'user-cities': userCities,
-    };
+      preferences = {
+        'preferred-amenities': userAmenities,
+        'user-cities': userCities,
+      };
+    }
   }
 
   // 4. Wywołanie mikroserwisu Clojure
@@ -81,13 +85,30 @@ export async function getRecommendations(userId?: number, topN = 5) {
     },
   });
 
-  // 6. Zachowaj kolejność z Clojure + dodaj score
-  return recommendations.map((r: any) => {
+  // 6. Zachowaj kolejność z Clojure + sformatuj jak /api/hotels
+  const formattedHotels = recommendations.map((r: any) => {
     const full = fullHotels.find((h) => h.id === r.id);
+    if (!full) return null;
+
+    const prices = full.rooms.map((rm) => rm.pricePerNight);
+    const minPrice = prices.length > 0 ? Math.min(...prices) : null;
+
     return {
-      ...full,
+      id: full.id,
+      name: full.name,
+      description: full.description,
+      address: full.address,
+      stars: full.stars,
+      status: full.status,
+      city: full.city,
+      amenities: full.amenities.map((ha) => ha.amenity),
+      photo: full.photos[0] || null,
+      minPricePerNight: minPrice,
       score: Number(r.score.toFixed(3)),
-      minRoomPrice: full ? Math.min(...full.rooms.map((x) => x.pricePerNight)) : 0,
     };
-  });
+  }).filter(Boolean);
+
+  // 7. Zwróć z flagą personalizacji
+  const personalized = userId ? userReservations.length > 0 : false;
+  return { hotels: formattedHotels, personalized };
 }

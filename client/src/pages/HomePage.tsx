@@ -1,33 +1,73 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import StarRating from '../components/StarRating';
+import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import type { City } from '../types/hotel';
 
+interface RecommendedHotel {
+  id: number;
+  name: string;
+  description: string;
+  address: string;
+  stars: number;
+  city: { id: number; name: string };
+  amenities: { id: number; name: string; icon: string }[];
+  photo: { url: string; altText: string } | null;
+  minPricePerNight: number | null;
+  score: number;
+}
+
+const amenityIcons: Record<string, string> = {
+  dumbbell: '💪', waves: '🏊', utensils: '🍽️', car: '🅿️',
+  wifi: '📶', 'room-service': '🛎️', snowflake: '❄️', sparkles: '✨',
+};
+
 export default function HomePage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [cities, setCities] = useState<City[]>([]);
   const [cityId, setCityId] = useState('');
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState('2');
 
+  // Rekomendacje
+  const [recommendations, setRecommendations] = useState<RecommendedHotel[]>([]);
+  const [personalized, setPersonalized] = useState(false);
+  const [loadingRec, setLoadingRec] = useState(true);
+
   useEffect(() => {
     api.get<City[]>('/cities').then((res) => setCities(res.data)).catch(console.error);
   }, []);
 
-  // Minimalna data check-in to dzisiaj
+  // Pobierz rekomendacje ponownie, gdy zmieni się status logowania
+  useEffect(() => {
+    api
+      .get<{ recommendations: RecommendedHotel[]; personalized: boolean }>(
+        '/recommendations?limit=6'
+      )
+      .then((res) => {
+        setRecommendations(res.data.recommendations || []);
+        setPersonalized(res.data.personalized || false);
+      })
+      .catch(() => {
+        setRecommendations([]);
+        setPersonalized(false);
+      })
+      .finally(() => setLoadingRec(false));
+  }, [user]);
+
   const today = new Date().toISOString().split('T')[0];
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-
     const params = new URLSearchParams();
     if (cityId) params.set('cityId', cityId);
     if (checkIn) params.set('checkIn', checkIn);
     if (checkOut) params.set('checkOut', checkOut);
     if (guests) params.set('guests', guests);
-
     navigate(`/hotels?${params.toString()}`);
   };
 
@@ -51,11 +91,8 @@ export default function HomePage() {
           className="bg-white rounded-xl shadow-lg p-6 max-w-4xl mx-auto"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-            {/* Miasto */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Miasto
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Miasto</label>
               <select
                 value={cityId}
                 onChange={(e) => setCityId(e.target.value)}
@@ -63,38 +100,25 @@ export default function HomePage() {
               >
                 <option value="">Wszystkie miasta</option>
                 {cities.map((city) => (
-                  <option key={city.id} value={city.id}>
-                    {city.name}
-                  </option>
+                  <option key={city.id} value={city.id}>{city.name}</option>
                 ))}
               </select>
             </div>
-
-            {/* Check-in */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Data przyjazdu
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Data przyjazdu</label>
               <input
                 type="date"
                 value={checkIn}
                 onChange={(e) => {
                   setCheckIn(e.target.value);
-                  // Jeśli check-out jest wcześniej niż check-in, wyczyść go
-                  if (checkOut && e.target.value >= checkOut) {
-                    setCheckOut('');
-                  }
+                  if (checkOut && e.target.value >= checkOut) setCheckOut('');
                 }}
                 min={today}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
-
-            {/* Check-out */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Data wyjazdu
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Data wyjazdu</label>
               <input
                 type="date"
                 value={checkOut}
@@ -103,12 +127,8 @@ export default function HomePage() {
                 className="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
-
-            {/* Goście */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Liczba gości
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Liczba gości</label>
               <select
                 value={guests}
                 onChange={(e) => setGuests(e.target.value)}
@@ -116,13 +136,12 @@ export default function HomePage() {
               >
                 {[1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>
-                    {n} {n === 1 ? 'gość' : n < 5 ? 'gości' : 'gości'}
+                    {n} {n === 1 ? 'gość' : 'gości'}
                   </option>
                 ))}
               </select>
             </div>
           </div>
-
           <button
             type="submit"
             className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold text-lg hover:bg-blue-700 transition"
@@ -146,6 +165,91 @@ export default function HomePage() {
             </button>
           ))}
         </div>
+
+        {/* ===== SEKCJA REKOMENDACJI ===== */}
+        <section className="mt-20">
+          <h2 className="text-3xl font-bold text-gray-800 mb-2">
+            {personalized ? '⭐ Polecane hotele dla Ciebie' : '🏆 Popularne hotele'}
+          </h2>
+          <p className="text-gray-500 mb-8">
+            {personalized
+              ? 'Rekomendacje dopasowane do Twojej historii rezerwacji (silnik Clojure)'
+              : 'Najwyżej oceniane hotele w naszej ofercie (silnik Clojure)'}
+          </p>
+
+          {loadingRec && <p className="text-gray-400">Ładowanie rekomendacji...</p>}
+
+          {!loadingRec && recommendations.length === 0 && (
+            <p className="text-gray-400">
+              Brak rekomendacji. Sprawdź, czy mikroserwis Clojure działa na porcie 3001.
+            </p>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {recommendations.map((hotel) => (
+              <Link
+                key={hotel.id}
+                to={`/hotels/${hotel.id}`}
+                className="bg-white rounded-xl shadow-sm hover:shadow-lg transition overflow-hidden flex flex-col"
+              >
+                {/* Zdjęcie placeholder */} 
+                <div className="h-44 bg-linear-to-br from-blue-100 to-blue-200 flex items-center justify-center relative">
+                  <span className="text-5xl">🏨</span>
+                  <span className="absolute top-3 right-3 bg-yellow-400 text-white px-3 py-1 rounded-full text-sm font-bold shadow-md">
+                    Score: {hotel.score.toFixed(2)}
+                  </span>
+                </div>
+
+                {/* Treść karty */}
+                <div className="p-4 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="text-lg font-semibold text-gray-800 truncate">
+                      {hotel.name}
+                    </h3>
+                    <StarRating stars={hotel.stars} size="sm" />
+                  </div>
+
+                  <p className="text-sm text-gray-500 mb-2">
+                    {hotel.city.name} &bull; {hotel.address}
+                  </p>
+
+                  <p className="text-sm text-gray-600 line-clamp-2 mb-3 flex-1">
+                    {hotel.description}
+                  </p>
+
+                  {/* Udogodnienia */}
+                  <div className="flex flex-wrap gap-1.5 mb-3">
+                    {hotel.amenities.slice(0, 4).map((a) => (
+                      <span
+                        key={a.id}
+                        className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded"
+                      >
+                        {amenityIcons[a.icon || ''] || '•'} {a.name}
+                      </span>
+                    ))}
+                    {hotel.amenities.length > 4 && (
+                      <span className="text-xs bg-gray-100 text-gray-400 px-2 py-1 rounded">
+                        +{hotel.amenities.length - 4}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Cena */}
+                  <div className="text-right mt-auto">
+                    {hotel.minPricePerNight !== null ? (
+                      <span className="text-lg font-bold text-blue-600">
+                        od {hotel.minPricePerNight.toFixed(0)} PLN
+                        <span className="text-sm font-normal text-gray-400"> / noc</span>
+                      </span>
+                    ) : (
+                      <span className="text-sm text-gray-400">Brak pokoi</span>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       </main>
     </div>
   );
