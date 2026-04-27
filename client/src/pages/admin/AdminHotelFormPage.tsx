@@ -4,6 +4,11 @@ import api from '../../services/api';
 import AdminLayout from '../../components/AdminLayout';
 import type { City } from '../../types/hotel';
 
+const amenityIcons: Record<string, string> = {
+  wifi: '📶', car: '🅿️', waves: '🏊', utensils: '🍽️',
+  dumbbell: '💪', snowflake: '❄️', sparkles: '✨', bell: '🛎️',
+};
+
 interface AmenityItem {
   id: number;
   name: string;
@@ -18,6 +23,13 @@ interface RoomItem {
   capacity: number;
   maxStay: number;
   description: string;
+}
+
+interface PhotoItem {
+  id: number;
+  url: string;
+  altText: string;
+  orderNum: number;
 }
 
 export default function AdminHotelFormPage() {
@@ -50,6 +62,11 @@ export default function AdminHotelFormPage() {
     maxStay: 14,
     roomNumber: '',
   });
+
+  // === Zdjęcia ===
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
 
   // Pobierz miasta i udogodnienia
   useEffect(() => {
@@ -86,6 +103,10 @@ export default function AdminHotelFormPage() {
             (ha: { amenity: AmenityItem }) => ha.amenity.id
           ) || [],
         });
+        // Załaduj zdjęcia
+        if (hotel.photos) {
+          setPhotos(hotel.photos);
+        }
       } catch {
         setError('Nie znaleziono hotelu');
       }
@@ -108,17 +129,31 @@ export default function AdminHotelFormPage() {
   }, [id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
+  e.preventDefault();
+  setLoading(true);
+  setError('');
 
-    try {
-      if (isEditing) {
-        await api.put(`/admin/hotels/${id}`, form);
-      } else {
-        await api.post('/admin/hotels', form);
-      }
+  try {
+    if (isEditing) {
+      await api.put(`/admin/hotels/${id}`, form);
       navigate('/admin/hotels');
+      } else {
+        const response = await api.post('/admin/hotels', form);
+        const newHotelId = response.data.hotel.id;
+
+        // Upload oczekujących zdjęć
+        if (pendingFiles.length > 0) {
+          for (const file of pendingFiles) {
+            const formData = new FormData();
+            formData.append('photo', file);
+            await api.post(`/admin/hotels/${newHotelId}/photos`, formData, {
+              headers: { 'Content-Type': 'multipart/form-data' },
+            });
+          }
+        }
+
+        navigate(`/admin/hotels/${newHotelId}/edit`);
+      }
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       setError(error.response?.data?.message || 'Błąd zapisu hotelu');
@@ -154,6 +189,54 @@ export default function AdminHotelFormPage() {
       alert(error.response?.data?.message || 'Błąd dodawania pokoju');
     }
   };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const files = e.target.files;
+  if (!files) return;
+
+  // Tryb tworzenia — zapisz pliki lokalnie, upload po utworzeniu hotelu
+  if (!id) {
+    const fileArray = Array.from(files);
+    setPendingFiles((prev) => [...prev, ...fileArray]);
+    e.target.value = '';
+    return;
+  }
+
+  // Tryb edycji — upload natychmiast
+  setUploading(true);
+  try {
+    for (const file of Array.from(files)) {
+      const formData = new FormData();
+      formData.append('photo', file);
+      await api.post(`/admin/hotels/${id}/photos`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+    }
+    const response = await api.get(`/admin/hotels/${id}`);
+    setPhotos(response.data.photos || []);
+  } catch (err: unknown) {
+    const error = err as { response?: { data?: { message?: string } } };
+    alert(error.response?.data?.message || 'Błąd uploadu zdjęcia');
+  } finally {
+    setUploading(false);
+    e.target.value = '';
+  }
+};
+
+const handlePhotoDelete = async (photoId: number) => {
+  if (!confirm('Czy na pewno chcesz usunąć to zdjęcie?')) return;
+  try {
+    await api.delete(`/admin/photos/${photoId}`);
+    setPhotos((prev) => prev.filter((p) => p.id !== photoId));
+  } catch (err: unknown) {
+    const error = err as { response?: { data?: { message?: string } } };
+    alert(error.response?.data?.message || 'Błąd usuwania zdjęcia');
+  }
+};
+
+const removePendingFile = (index: number) => {
+  setPendingFiles((prev) => prev.filter((_, i) => i !== index));
+};
 
   return (
     <AdminLayout>
@@ -243,7 +326,7 @@ export default function AdminHotelFormPage() {
                 key={amenity.id}
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm cursor-pointer transition ${
                   form.amenityIds.includes(amenity.id)
-                    ? 'bg-blue-50 border-blue-300 text-blue-700'
+                    ? 'bg-blue-600 border-blue-600 text-white'
                     : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
                 }`}
               >
@@ -253,7 +336,7 @@ export default function AdminHotelFormPage() {
                   onChange={() => toggleAmenity(amenity.id)}
                   className="hidden"
                 />
-                {amenity.icon} {amenity.name}
+                {amenityIcons[amenity.icon || ''] || '•'} {amenity.name}
               </label>
             ))}
           </div>
@@ -378,6 +461,77 @@ export default function AdminHotelFormPage() {
           </div>
         </div>
       )}
+      {/* Sekcja zdjęć */}
+        <div className="bg-white rounded-lg shadow-sm p-6 max-w-2xl mt-6">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-lg font-semibold text-gray-800">
+              Zdjęcia ({isEditing ? photos.length : pendingFiles.length})
+            </h2>
+            <label className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 transition cursor-pointer">
+              {uploading ? 'Przesyłanie...' : '+ Dodaj zdjęcia'}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={handlePhotoUpload}
+                disabled={uploading}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          {/* Tryb edycji — zdjęcia z serwera */}
+          {isEditing && photos.length > 0 && (
+            <div className="grid grid-cols-3 gap-3">
+              {photos.map((photo) => (
+                <div key={photo.id} className="relative group rounded-lg overflow-hidden">
+                  <img
+                    src={photo.url}
+                    alt={photo.altText}
+                    className="w-full h-32 object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition flex items-center justify-center">
+                    <button
+                      onClick={() => handlePhotoDelete(photo.id)}
+                      className="text-white bg-red-600 hover:bg-red-700 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition"
+                    >
+                      Usuń
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1 truncate px-1">{photo.altText}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Tryb tworzenia — podgląd oczekujących plików */}
+          {!isEditing && pendingFiles.length > 0 && (
+            <div className="grid grid-cols-3 gap-3">
+              {pendingFiles.map((file, index) => (
+                <div key={index} className="relative group rounded-lg overflow-hidden">
+                  <img
+                    src={URL.createObjectURL(file)}
+                    alt={file.name}
+                    className="w-full h-32 object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition flex items-center justify-center">
+                    <button
+                      onClick={() => removePendingFile(index)}
+                      className="text-white bg-red-600 hover:bg-red-700 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition"
+                    >
+                      Usuń
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1 truncate px-1">{file.name}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {((isEditing && photos.length === 0) || (!isEditing && pendingFiles.length === 0)) && (
+            <p className="text-gray-400 text-sm">Brak zdjęć — dodaj pierwsze zdjęcie hotelu</p>
+          )}
+        </div>
     </AdminLayout>
   );
 }

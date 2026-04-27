@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { AdminController } from '../controllers/adminController';
+import { AdminController, uploadPhoto } from '../controllers/adminController';
 import { authenticate, requireAdmin } from '../middleware/auth';
 
 const router = Router();
@@ -17,5 +17,9 @@ router.put('/hotels/:id', AdminController.updateHotel);
 router.patch('/hotels/:id/status', AdminController.updateHotelStatus);
 router.post('/hotels/:id/rooms', AdminController.createRoom);
 router.put('/rooms/:id', AdminController.updateRoom);
+// Zdjęcia hoteli
+router.post('/hotels/:id/photos', uploadPhoto.single('photo'), AdminController.addPhoto);
+router.delete('/photos/:photoId', AdminController.deletePhoto);
+router.patch('/photos/:photoId', AdminController.updatePhoto);
 
 export default router;

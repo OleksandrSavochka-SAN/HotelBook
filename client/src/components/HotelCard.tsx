@@ -33,9 +33,24 @@ export default function HotelCard({ hotel, checkIn, checkOut }: Props) {
       to={hotelLink}
       className="bg-white rounded-lg shadow-sm hover:shadow-md transition overflow-hidden flex flex-col md:flex-row"
     >
-      {/* Zdjęcie (placeholder) */} 
-      <div className="w-full md:w-64 h-48 md:h-auto bg-linear-to-br from-blue-100 to-blue-200 flex items-center justify-center shrink-0">
-        <span className="text-5xl">🏨</span>
+      {/* Zdjęcie hotelu */}
+      <div className="w-full md:w-64 h-48 md:h-auto bg-gray-100 flex items-center justify-center shrink-0 overflow-hidden">
+        {hotel.photo ? (
+          <img
+            src={hotel.photo.url}
+            alt={hotel.photo.altText || hotel.name}
+            className="w-full h-full object-cover"
+            loading="lazy"
+            onError={(e) => {
+              // Jeśli plik nie istnieje, pokaż emoji fallback
+              (e.target as HTMLImageElement).style.display = 'none';
+              (e.target as HTMLImageElement).parentElement!.innerHTML =
+                '<span class="text-5xl">🏨</span>';
+            }}
+          />
+        ) : (
+          <span className="text-5xl">🏨</span>
+        )}
       </div>
 
       {/* Info */}

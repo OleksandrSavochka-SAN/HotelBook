@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
 import prisma from './utils/prisma';
 import authRoutes from './routes/auth';
 import cityRoutes from './routes/cities';
@@ -17,6 +18,9 @@ const app = express();
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Pliki statyczne — zdjęcia hoteli
+app.use('/images', express.static(path.join(__dirname, '../public/images')));
 
 // Routes
 app.use('/api/auth', authRoutes);

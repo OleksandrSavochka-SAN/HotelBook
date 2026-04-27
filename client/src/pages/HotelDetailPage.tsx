@@ -31,16 +31,15 @@ export default function HotelDetailPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        // Pobierz hotel
         const hotelRes = await api.get<HotelDetail>(`/hotels/${id}`);
         setHotel(hotelRes.data);
 
-        // Pobierz pokoje z dostępnością
         const roomParams: Record<string, string> = {};
         if (checkIn) roomParams.checkIn = checkIn;
         if (checkOut) roomParams.checkOut = checkOut;
@@ -56,6 +55,20 @@ export default function HotelDetailPage() {
 
     fetchData();
   }, [id, checkIn, checkOut]);
+
+  // Obsługa klawiatury w lightboxie
+  useEffect(() => {
+    if (!lightboxOpen || !hotel) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+      if (e.key === 'ArrowRight') setSelectedPhoto((prev) => (prev + 1) % hotel.photos.length);
+      if (e.key === 'ArrowLeft') setSelectedPhoto((prev) => (prev - 1 + hotel.photos.length) % hotel.photos.length);
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [lightboxOpen, hotel]);
 
   if (loading) {
     return (
@@ -100,35 +113,74 @@ export default function HotelDetailPage() {
           <p className="text-gray-500">{hotel.city.name} &bull; {hotel.address}</p>
         </div>
 
-        {/* Galeria (placeholder) */}
-        <div className="mb-8"> 
-          <div className="bg-linear-to-br from-blue-100 to-blue-200 rounded-xl h-80 flex items-center justify-center">
-            <div className="text-center">
-              <span className="text-6xl block mb-2">🏨</span>
-              <p className="text-gray-600">
-                {hotel.photos.length > 0
-                  ? `${hotel.photos[selectedPhoto]?.altText || 'Zdjęcie hotelu'}`
-                  : 'Brak zdjęć'}
-              </p>
-            </div>
-          </div>
-
-          {/* Miniatury */}
-          {hotel.photos.length > 1 && (
-            <div className="flex gap-2 mt-3">
-              {hotel.photos.map((photo, i) => (
-                <button
-                  key={photo.id}
-                  onClick={() => setSelectedPhoto(i)}
-                  className={`w-20 h-14 rounded-lg flex items-center justify-center text-sm
-                    ${i === selectedPhoto
-                      ? 'bg-blue-200 ring-2 ring-blue-500'
-                      : 'bg-gray-100 hover:bg-gray-200'
-                    }`}
+       {/* Galeria */}
+        <div className="mb-8">
+          {hotel.photos.length > 0 ? (
+            <>
+              {/* Główne zdjęcie — klikalne */}
+                <div
+                  className="rounded-xl overflow-hidden relative group"
+                  //style={{ aspectRatio: '16/9' }}
+                  style={{ aspectRatio: '21/9' }}
                 >
-                  📷 {i + 1}
-                </button>
-              ))}
+                  <img
+                    src={hotel.photos[selectedPhoto].url}
+                    alt={hotel.photos[selectedPhoto].altText || hotel.name}
+                    className="w-full h-full object-cover cursor-pointer"
+                    onClick={() => setLightboxOpen(true)}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+
+                  {/* Strzałki nawigacji */}
+                  {hotel.photos.length > 1 && (
+                    <>
+                      <button
+                        onClick={() => setSelectedPhoto((prev) => (prev - 1 + hotel.photos.length) % hotel.photos.length)}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white w-10 h-10 rounded-full flex items-center justify-center text-xl opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        ‹
+                      </button>
+                      <button
+                        onClick={() => setSelectedPhoto((prev) => (prev + 1) % hotel.photos.length)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white w-10 h-10 rounded-full flex items-center justify-center text-xl opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        ›
+                      </button>
+                    </>
+                  )}
+                </div>
+
+              {/* Miniatury */}
+              {hotel.photos.length > 1 && (
+                <div className="flex gap-2 mt-3 overflow-x-auto">
+                  {hotel.photos.map((photo, i) => (
+                    <button
+                      key={photo.id}
+                      onClick={() => setSelectedPhoto(i)}
+                      className={`w-24 h-16 rounded-lg overflow-hidden shrink-0 transition ${
+                        i === selectedPhoto
+                          ? 'ring-2 ring-blue-500'
+                          : 'opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={photo.url}
+                        alt={photo.altText || `Zdjęcie ${i + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="bg-linear-to-br from-blue-100 to-blue-200 rounded-xl h-80 flex items-center justify-center">
+              <div className="text-center">
+                <span className="text-6xl block mb-2">🏨</span>
+                <p className="text-gray-600">Brak zdjęć</p>
+              </div>
             </div>
           )}
         </div>
@@ -221,6 +273,79 @@ export default function HotelDetailPage() {
             </div>
           </div>
         </div>
+        {/* Lightbox — pełnoekranowy podgląd */}
+        {lightboxOpen && hotel.photos.length > 0 && (
+          <div
+            className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center"
+            onClick={() => setLightboxOpen(false)}
+          >
+            {/* Przycisk zamknięcia */}
+            <button
+              onClick={() => setLightboxOpen(false)}
+              className="absolute top-4 right-4 text-white/80 hover:text-white text-4xl z-10 w-12 h-12 flex items-center justify-center"
+            >
+              ✕
+            </button>
+
+            {/* Licznik zdjęć */}
+            <div className="absolute top-4 left-4 text-white/70 text-sm">
+              {selectedPhoto + 1} / {hotel.photos.length}
+            </div>
+
+            {/* Strzałka w lewo */}
+            {hotel.photos.length > 1 && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedPhoto((prev) => (prev - 1 + hotel.photos.length) % hotel.photos.length);
+                }}
+                className="absolute left-4 text-white/70 hover:text-white text-5xl z-10"
+              >
+                ‹
+              </button>
+            )}
+
+            {/* Zdjęcie w pełnej rozdzielczości */}
+            <img
+              src={hotel.photos[selectedPhoto].url}
+              alt={hotel.photos[selectedPhoto].altText || hotel.name}
+              className="max-w-[90vw] max-h-[85vh] object-contain select-none"
+              onClick={(e) => e.stopPropagation()}
+            />
+
+            {/* Strzałka w prawo */}
+            {hotel.photos.length > 1 && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedPhoto((prev) => (prev + 1) % hotel.photos.length);
+                }}
+                className="absolute right-4 text-white/70 hover:text-white text-5xl z-10"
+              >
+                ›
+              </button>
+            )}
+
+            {/* Miniatury na dole lightboxa */}
+            {hotel.photos.length > 1 && (
+              <div className="absolute bottom-4 flex gap-2" onClick={(e) => e.stopPropagation()}>
+                {hotel.photos.map((photo, i) => (
+                  <button
+                    key={photo.id}
+                    onClick={() => setSelectedPhoto(i)}
+                    className={`w-16 h-12 rounded overflow-hidden transition ${
+                      i === selectedPhoto
+                        ? 'ring-2 ring-white'
+                        : 'opacity-50 hover:opacity-80'
+                    }`}
+                  >
+                    <img src={photo.url} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </main>
     </div>
   );

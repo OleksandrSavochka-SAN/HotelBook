@@ -1,10 +1,10 @@
 import os
 
 # Настройки
-OUTPUT_FILE = "FULL_PROJECT_CONTEXT_STAGE_4.md"
+OUTPUT_FILE = "FULL_PROJECT_CONTEXT_STAGE_6.md"
 # Список папок и файлов, которые нужно игнорировать (чтобы не раздувать файл)
 IGNORE_DIRS = {'.git', 'node_modules', 'dist', 'build', 'prisma/migrations', '.venv', 'clojure-service', 'docs'}
-IGNORE_FILES = {'package-lock.json', 'yarn.lock', '.DS_Store', 'FULL_PROJECT_CONTEXT.md', 'bundle_docs.py'}
+IGNORE_FILES = {'package-lock.json', 'yarn.lock', '.DS_Store', 'FULL_PROJECT_CONTEXT.md', 'FULL_PROJECT_CONTEXT_2.md', 'FULL_PROJECT_CONTEXT_3.md', 'FULL_PROJECT_CONTEXT_4.md', 'FULL_PROJECT_CONTEXT_5.md','bundle_docs.py'}
 # Расширения файлов, которые мы хотим прочитать
 ALLOWED_EXTENSIONS = {'.ts', '.tsx', '.js', '.jsx', '.json', '.prisma', '.sql', '.env', '.md', '.http'}
 

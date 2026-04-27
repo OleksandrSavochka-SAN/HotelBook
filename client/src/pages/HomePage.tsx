@@ -193,9 +193,20 @@ export default function HomePage() {
                 className="bg-white rounded-xl shadow-sm hover:shadow-lg transition overflow-hidden flex flex-col"
               >
                 {/* Zdjęcie placeholder */} 
-                <div className="h-44 bg-linear-to-br from-blue-100 to-blue-200 flex items-center justify-center relative">
-                  <span className="text-5xl">🏨</span>
-                  <span className="absolute top-3 right-3 bg-yellow-400 text-white px-3 py-1 rounded-full text-sm font-bold shadow-md">
+               <div className="relative h-40 bg-gray-100 overflow-hidden">
+                  {hotel.photo ? (
+                    <img
+                      src={hotel.photo.url}
+                      alt={hotel.photo.altText || hotel.name}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-blue-100 to-blue-200">
+                      <span className="text-4xl">🏨</span>
+                    </div>
+                  )}
+                  <span className="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
                     Score: {hotel.score.toFixed(2)}
                   </span>
                 </div>

@@ -1,5 +1,38 @@
 import { Request, Response } from 'express';
 import prisma from '../utils/prisma';
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
+
+// Konfiguracja multer — upload zdjęć hoteli
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    const uploadDir = path.join(__dirname, '../../public/images/hotels');
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    cb(null, uploadDir);
+  },
+  filename: (_req, file, cb) => {
+    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`;
+    cb(null, uniqueName);
+  },
+});
+
+const fileFilter = (_req: Express.Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  if (allowedTypes.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(new Error('Dozwolone formaty: JPG, PNG, WebP'));
+  }
+};
+
+export const uploadPhoto = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 }, // max 5MB
+});
 
 export class AdminController {
 
@@ -431,6 +464,101 @@ export class AdminController {
       });
     } catch (error) {
       console.error('Błąd pobierania statystyk:', error);
+      res.status(500).json({ message: 'Błąd serwera' });
+    }
+  }
+
+  // POST /api/admin/hotels/:id/photos — upload zdjęcia
+  static async addPhoto(req: Request, res: Response): Promise<void> {
+    try {
+      const { id } = req.params;
+      const file = req.file;
+
+      if (!file) {
+        res.status(400).json({ message: 'Nie przesłano pliku' });
+        return;
+      }
+
+      const hotel = await prisma.hotel.findUnique({ where: { id: Number(id) } });
+      if (!hotel) {
+        // Usuń przesłany plik
+        fs.unlinkSync(file.path);
+        res.status(404).json({ message: 'Hotel nie znaleziony' });
+        return;
+      }
+
+      // Policz istniejące zdjęcia, żeby ustawić orderNum
+      const photoCount = await prisma.hotelPhoto.count({ where: { hotelId: Number(id) } });
+
+      const altText = req.body.altText || `${hotel.name} - zdjęcie ${photoCount + 1}`;
+
+      const photo = await prisma.hotelPhoto.create({
+        data: {
+          url: `/images/hotels/${file.filename}`,
+          altText,
+          orderNum: photoCount,
+          hotelId: Number(id),
+        },
+      });
+
+      res.status(201).json({ message: 'Zdjęcie dodane', photo });
+    } catch (error) {
+      console.error('Błąd uploadu zdjęcia:', error);
+      res.status(500).json({ message: 'Błąd serwera' });
+    }
+  }
+
+  // DELETE /api/admin/photos/:photoId — usuń zdjęcie
+  static async deletePhoto(req: Request, res: Response): Promise<void> {
+    try {
+      const { photoId } = req.params;
+
+      const photo = await prisma.hotelPhoto.findUnique({ where: { id: Number(photoId) } });
+      if (!photo) {
+        res.status(404).json({ message: 'Zdjęcie nie znalezione' });
+        return;
+      }
+
+      // Usuń plik z dysku (jeśli to lokalny plik)
+      if (photo.url.startsWith('/images/')) {
+        const filePath = path.join(__dirname, '../../public', photo.url);
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+        }
+      }
+
+      await prisma.hotelPhoto.delete({ where: { id: Number(photoId) } });
+
+      res.json({ message: 'Zdjęcie usunięte' });
+    } catch (error) {
+      console.error('Błąd usuwania zdjęcia:', error);
+      res.status(500).json({ message: 'Błąd serwera' });
+    }
+  }
+
+  // PATCH /api/admin/photos/:photoId — edytuj altText/orderNum
+  static async updatePhoto(req: Request, res: Response): Promise<void> {
+    try {
+      const { photoId } = req.params;
+      const { altText, orderNum } = req.body;
+
+      const photo = await prisma.hotelPhoto.findUnique({ where: { id: Number(photoId) } });
+      if (!photo) {
+        res.status(404).json({ message: 'Zdjęcie nie znalezione' });
+        return;
+      }
+
+      const updated = await prisma.hotelPhoto.update({
+        where: { id: Number(photoId) },
+        data: {
+          ...(altText !== undefined && { altText }),
+          ...(orderNum !== undefined && { orderNum }),
+        },
+      });
+
+      res.json({ message: 'Zdjęcie zaktualizowane', photo: updated });
+    } catch (error) {
+      console.error('Błąd edycji zdjęcia:', error);
       res.status(500).json({ message: 'Błąd serwera' });
     }
   }

@@ -27,3 +27,6 @@ server/prisma/*.db
 clojure-service/target/
 clojure-service/.lein-*
 clojure-service/.nrepl-port
+
+# Zdjęcie
+server/public/images/hotels/
