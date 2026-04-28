@@ -4,20 +4,13 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 
-// Konfiguracja multer — upload zdjęć hoteli
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    const uploadDir = path.join(__dirname, '../../public/images/hotels');
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    cb(null, uploadDir);
-  },
-  filename: (_req, file, cb) => {
-    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`;
-    cb(null, uniqueName);
-  },
-});
+// Sanityzacja nazwy do użycia jako nazwa folderu — spacje → myślniki, znaki niedozwolone usunięte
+function toFolderName(name: string): string {
+  return name.trim().replace(/\s+/g, '-').replace(/[<>:"\/\\|?*]/g, '');
+}
+
+// Konfiguracja multer — plik trzymany w pamięci (buffer), zapis na dysk ręcznie w addPhoto
+const storage = multer.memoryStorage();
 
 const fileFilter = (_req: Express.Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
   const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
@@ -156,49 +149,97 @@ export class AdminController {
       const { id } = req.params;
       const { name, description, address, stars, cityId, amenityIds } = req.body;
 
-      const hotel = await prisma.hotel.findUnique({ where: { id: Number(id) } });
+      const hotel = await prisma.hotel.findUnique({
+        where: { id: Number(id) },
+        include: { city: true },
+      });
       if (!hotel) {
         res.status(404).json({ message: 'Hotel nie znaleziony' });
         return;
       }
 
-      await prisma.hotel.update({
-        where: { id: Number(id) },
-        data: {
-          ...(name && { name }),
-          ...(description && { description }),
-          ...(address && { address }),
-          ...(stars && { stars }),
-          ...(cityId && { cityId }),
-        },
-      });
+      // Oblicz stare i nowe ścieżki folderów zdjęć
+      const oldCityFolder  = toFolderName(hotel.city.name);
+      const oldHotelFolder = toFolderName(hotel.name);
+      const oldPath = path.join(__dirname, '../../public/images/hotels', oldCityFolder, oldHotelFolder);
 
-      // Aktualizuj udogodnienia (usuń stare, dodaj nowe)
-      if (amenityIds) {
-        await prisma.hotelAmenity.deleteMany({ where: { hotelId: Number(id) } });
-        if (amenityIds.length > 0) {
-          await prisma.hotelAmenity.createMany({
-            data: amenityIds.map((amenityId: number) => ({
-              hotelId: Number(id),
-              amenityId,
-            })),
+      let newCityFolder  = oldCityFolder;
+      let newHotelFolder = oldHotelFolder;
+
+      if (cityId && Number(cityId) !== hotel.cityId) {
+        const newCity = await prisma.city.findUnique({ where: { id: Number(cityId) } });
+        if (newCity) newCityFolder = toFolderName(newCity.name);
+      }
+      if (name && name !== hotel.name) {
+        newHotelFolder = toFolderName(name);
+      }
+
+      const newPath = path.join(__dirname, '../../public/images/hotels', newCityFolder, newHotelFolder);
+
+      // Przenieś folder na dysku PRZED zapisem do bazy
+      const folderChanged = oldPath !== newPath && fs.existsSync(oldPath);
+      if (folderChanged) {
+        try {
+          fs.mkdirSync(path.dirname(newPath), { recursive: true });
+          fs.renameSync(oldPath, newPath);
+        } catch {
+          res.status(500).json({
+            message: 'Nie można przenieść folderu zdjęć. Edycja hotelu anulowana.',
           });
+          return;
         }
+      }
+
+      try {
+        await prisma.$transaction(async (tx) => {
+          await tx.hotel.update({
+            where: { id: Number(id) },
+            data: {
+              ...(name        && { name }),
+              ...(description && { description }),
+              ...(address     && { address }),
+              ...(stars       && { stars }),
+              ...(cityId      && { cityId: Number(cityId) }),
+            },
+          });
+
+          if (amenityIds !== undefined) {
+            await tx.hotelAmenity.deleteMany({ where: { hotelId: Number(id) } });
+            if (amenityIds.length > 0) {
+              await tx.hotelAmenity.createMany({
+                data: amenityIds.map((amenityId: number) => ({ hotelId: Number(id), amenityId })),
+              });
+            }
+          }
+
+          if (folderChanged) {
+            const oldPrefix = `/images/hotels/${oldCityFolder}/${oldHotelFolder}/`;
+            const newPrefix = `/images/hotels/${newCityFolder}/${newHotelFolder}/`;
+            const photos = await tx.hotelPhoto.findMany({ where: { hotelId: Number(id) } });
+            for (const photo of photos) {
+              if (photo.url.startsWith(oldPrefix)) {
+                await tx.hotelPhoto.update({
+                  where: { id: photo.id },
+                  data: { url: photo.url.replace(oldPrefix, newPrefix) },
+                });
+              }
+            }
+          }
+        });
+      } catch (error) {
+        // Cofnij przeniesienie folderu (best-effort)
+        if (folderChanged) {
+          try { fs.renameSync(newPath, oldPath); } catch { /* ignoruj */ }
+        }
+        throw error;
       }
 
       const fullHotel = await prisma.hotel.findUnique({
         where: { id: Number(id) },
-        include: {
-          city: true,
-          amenities: { include: { amenity: true } },
-          rooms: true,
-        },
+        include: { city: true, amenities: { include: { amenity: true } }, rooms: true },
       });
 
-      res.json({
-        message: 'Hotel zaktualizowany',
-        hotel: fullHotel,
-      });
+      res.json({ message: 'Hotel zaktualizowany', hotel: fullHotel });
     } catch (error) {
       console.error('Błąd edycji hotelu:', error);
       res.status(500).json({ message: 'Błąd serwera' });
@@ -253,6 +294,59 @@ export class AdminController {
     } catch (error) {
       console.error('Błąd zmiany statusu:', error);
       res.status(500).json({ message: 'Błąd serwera' });
+    }
+  }
+
+  // DELETE /api/admin/hotels/:id — usuń hotel
+  static async deleteHotel(req: Request, res: Response): Promise<void> {
+    try {
+      const hotelId = Number(req.params.id);
+
+      const hotel = await prisma.hotel.findUnique({
+        where: { id: hotelId },
+        include: { city: true },
+      });
+      if (!hotel) {
+        res.status(404).json({ message: 'Hotel nie znaleziony' });
+        return;
+      }
+
+      const hotelDir = path.join(
+        __dirname, '../../public/images/hotels',
+        toFolderName(hotel.city.name),
+        toFolderName(hotel.name)
+      );
+
+      const activeReservations = await prisma.reservation.findMany({
+        where: {
+          room: { hotelId },
+          status: { in: ['CONFIRMED', 'PENDING'] },
+          checkOut: { gt: new Date() },
+        },
+      });
+      if (activeReservations.length > 0) {
+        res.status(409).json({
+          message: `Nie można usunąć hotelu. Posiada ${activeReservations.length} aktywnych rezerwacji.`,
+        });
+        return;
+      }
+
+      await prisma.$transaction([
+        prisma.hotelAmenity.deleteMany({ where: { hotelId } }),
+        prisma.hotelPhoto.deleteMany({ where: { hotelId } }),
+        prisma.reservation.deleteMany({ where: { room: { hotelId } } }),
+        prisma.room.deleteMany({ where: { hotelId } }),
+        prisma.hotel.delete({ where: { id: hotelId } }),
+      ]);
+
+      if (fs.existsSync(hotelDir)) {
+        fs.rmSync(hotelDir, { recursive: true, force: true });
+      }
+
+      res.json({ message: 'Hotel usunięty' });
+    } catch (error) {
+      console.error('Błąd usuwania hotelu:', error);
+      res.status(500).json({ message: 'Błąd usuwania hotelu' });
     }
   }
 
@@ -479,13 +573,22 @@ export class AdminController {
         return;
       }
 
-      const hotel = await prisma.hotel.findUnique({ where: { id: Number(id) } });
+      const hotel = await prisma.hotel.findUnique({
+        where: { id: Number(id) },
+        include: { city: true },
+      });
       if (!hotel) {
-        // Usuń przesłany plik
-        fs.unlinkSync(file.path);
         res.status(404).json({ message: 'Hotel nie znaleziony' });
         return;
       }
+
+      const ext        = path.extname(file.originalname);
+      const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
+      const cityFolder  = toFolderName(hotel.city.name);
+      const hotelFolder = toFolderName(hotel.name);
+      const hotelDir    = path.join(__dirname, '../../public/images/hotels', cityFolder, hotelFolder);
+      fs.mkdirSync(hotelDir, { recursive: true });
+      fs.writeFileSync(path.join(hotelDir, uniqueName), file.buffer);
 
       // Policz istniejące zdjęcia, żeby ustawić orderNum
       const photoCount = await prisma.hotelPhoto.count({ where: { hotelId: Number(id) } });
@@ -494,7 +597,7 @@ export class AdminController {
 
       const photo = await prisma.hotelPhoto.create({
         data: {
-          url: `/images/hotels/${file.filename}`,
+          url: `/images/hotels/${cityFolder}/${hotelFolder}/${uniqueName}`,
           altText,
           orderNum: photoCount,
           hotelId: Number(id),

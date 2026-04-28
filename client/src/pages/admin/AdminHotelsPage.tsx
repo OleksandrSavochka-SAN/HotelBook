@@ -16,6 +16,7 @@ interface AdminHotel {
 export default function AdminHotelsPage() {
   const [hotels, setHotels] = useState<AdminHotel[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
 
   const fetchHotels = async () => {
     try {
@@ -29,6 +30,17 @@ export default function AdminHotelsPage() {
   };
 
   useEffect(() => { fetchHotels(); }, []);
+
+  const handleDelete = async (hotelId: number) => {
+    try {
+      await api.delete(`/admin/hotels/${hotelId}`);
+      setDeleteConfirmId(null);
+      fetchHotels();
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } } };
+      alert(error.response?.data?.message || 'Błąd usuwania hotelu');
+    }
+  };
 
   const toggleStatus = async (hotelId: number, currentStatus: string) => {
     const newStatus = currentStatus === 'ACTIVE' ? 'UNAVAILABLE' : 'ACTIVE';
@@ -106,12 +118,43 @@ export default function AdminHotelsPage() {
                       >
                         {hotel.status === 'ACTIVE' ? 'Dezaktywuj' : 'Aktywuj'}
                       </button>
+                      <button
+                        onClick={() => setDeleteConfirmId(hotel.id)}
+                        className="text-xs font-medium text-gray-500 hover:text-red-700"
+                      >
+                        Usuń
+                      </button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {deleteConfirmId !== null && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl shadow-xl p-6 max-w-sm w-full mx-4">
+            <h2 className="text-lg font-bold text-gray-800 mb-2">Usuń hotel</h2>
+            <p className="text-gray-600 mb-6 text-sm">
+              Tej operacji nie można cofnąć. Zostaną usunięte wszystkie pokoje
+              i historyczne rezerwacje tego hotelu.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setDeleteConfirmId(null)}
+                className="px-4 py-2 text-sm rounded-lg border border-gray-300 hover:bg-gray-50"
+              >
+                Anuluj
+              </button>
+              <button
+                onClick={() => handleDelete(deleteConfirmId)}
+                className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700"
+              >
+                Usuń hotel
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </AdminLayout>

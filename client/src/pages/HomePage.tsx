@@ -31,7 +31,7 @@ export default function HomePage() {
   const [cityId, setCityId] = useState('');
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
-  const [guests, setGuests] = useState('2');
+  const [guests, setGuests] = useState('1');
 
   // Rekomendacje
   const [recommendations, setRecommendations] = useState<RecommendedHotel[]>([]);

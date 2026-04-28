@@ -15,6 +15,7 @@ router.get('/hotels/:id', AdminController.getHotelById);
 router.post('/hotels', AdminController.createHotel);
 router.put('/hotels/:id', AdminController.updateHotel);
 router.patch('/hotels/:id/status', AdminController.updateHotelStatus);
+router.delete('/hotels/:id', AdminController.deleteHotel);
 router.post('/hotels/:id/rooms', AdminController.createRoom);
 router.put('/rooms/:id', AdminController.updateRoom);
 // Zdjęcia hoteli
