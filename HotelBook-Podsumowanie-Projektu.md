@@ -438,6 +438,44 @@ D:\Visual_Studio_Code_LAB\JiPP\Projekt_LAB\HotelBook\
 
 ---
 
+## ETAP 6.3: Poprawki UX i logiki — ZAKOŃCZONY ✅
+
+### Co zostało zrobione:
+
+**Filtrowanie hoteli przez ikonę miasta** — naprawiono błąd
+gdzie kliknięcie ikony miasta wyświetlało hotele bez pokoi.
+Teraz działa tak samo jak wyszukiwarka — tylko hotele z pokojami.
+
+**Usuwanie pokoi hotelowych** — dodano możliwość usuwania
+pokoi przez panel administracyjny.
+
+**Walidacja pojemności pokoi** — naprawiono logikę formularza:
+- SINGLE: max 1 osoba
+- DOUBLE: max 2 osoby
+- TRIPLE: max 3 osoby
+- APARTMENT: max 4 osoby
+
+**Rekomendacje Clojure** — naprawiono sekcję na stronie głównej:
+- Niezalogowany: wyświetla popularne hotele
+- Zalogowany: wyświetla hotele dopasowane do historii rezerwacji
+- Usunięto komunikat "(Clojure silnik)" z interfejsu
+
+**Polski datepicker** — nowy komponent PolishDatePicker.tsx
+(react-datepicker + date-fns locale pl). Polskie nazwy miesięcy,
+dni tygodnia od poniedziałku, format dd.MM.yyyy.
+Użyty w HomePage.tsx i BookingPage.tsx.
+
+**Naprawa sortowania po cenie** — naprawiono błąd
+PrismaClientValidationError: Unknown argument '_min'.
+Sortowanie hoteli po cenie rosnąco i malejąco działa poprawnie.
+
+### Historia commitów Etapu 6:
+26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
+27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
+28. `ETAP 6.3: Poprawki UX — usuwanie pokoi, walidacja pojemności, polski datepicker, rekomendacje Clojure, naprawa sortowania po cenie`
+
+---
+
 ## Ważne decyzje techniczne i znane ograniczenia
 
 1. **Wirtualny portfel** — zamiast prawdziwych płatności; saldo przechowywane w tabeli `users`

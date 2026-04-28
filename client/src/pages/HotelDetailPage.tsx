@@ -15,6 +15,7 @@ const amenityIcons: Record<string, string> = {
 const roomTypeLabels: Record<string, string> = {
   SINGLE: 'Jednoosobowy',
   DOUBLE: 'Dwuosobowy',
+  TRIPLE: 'Trzyosobowy',
   APARTMENT: 'Apartament',
 };
 

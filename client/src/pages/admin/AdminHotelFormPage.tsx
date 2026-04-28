@@ -4,6 +4,20 @@ import api from '../../services/api';
 import AdminLayout from '../../components/AdminLayout';
 import type { City } from '../../types/hotel';
 
+const ROOM_CAPACITY_MAX: Record<string, number> = {
+  SINGLE: 1,
+  DOUBLE: 2,
+  TRIPLE: 3,
+  APARTMENT: 4,
+};
+
+const roomTypeLabel: Record<string, string> = {
+  SINGLE: 'Jednoosobowy',
+  DOUBLE: 'Dwuosobowy',
+  TRIPLE: 'Trzyosobowy',
+  APARTMENT: 'Apartament',
+};
+
 const amenityIcons: Record<string, string> = {
   wifi: '📶', car: '🅿️', waves: '🏊', utensils: '🍽️',
   dumbbell: '💪', snowflake: '❄️', sparkles: '✨', bell: '🛎️',
@@ -223,6 +237,17 @@ export default function AdminHotelFormPage() {
   }
 };
 
+const handleDeleteRoom = async (roomId: number) => {
+  if (!confirm('Czy na pewno chcesz usunąć ten pokój?')) return;
+  try {
+    await api.delete(`/admin/rooms/${roomId}`);
+    setRooms((prev) => prev.filter((r) => r.id !== roomId));
+  } catch (err: unknown) {
+    const error = err as { response?: { data?: { message?: string } } };
+    alert(error.response?.data?.message || 'Błąd usuwania pokoju');
+  }
+};
+
 const handlePhotoDelete = async (photoId: number) => {
   if (!confirm('Czy na pewno chcesz usunąć to zdjęcie?')) return;
   try {
@@ -381,12 +406,16 @@ const removePendingFile = (index: number) => {
                   <label className="block text-xs font-medium text-gray-600 mb-1">Typ</label>
                   <select
                     value={roomForm.type}
-                    onChange={(e) => setRoomForm({ ...roomForm, type: e.target.value })}
+                    onChange={(e) => {
+                      const t = e.target.value;
+                      setRoomForm({ ...roomForm, type: t, capacity: Math.min(roomForm.capacity, ROOM_CAPACITY_MAX[t]) });
+                    }}
                     className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
                   >
                     <option value="SINGLE">Jednoosobowy</option>
                     <option value="DOUBLE">Dwuosobowy</option>
-                    <option value="APARTMENT">Apartament</option>
+                    <option value="TRIPLE">Trzyosobowy</option>
+                    <option value="APARTMENT">Apartament (do 4 os.)</option>
                   </select>
                 </div>
                 <div>
@@ -411,13 +440,16 @@ const removePendingFile = (index: number) => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Pojemność</label>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    Pojemność (max {ROOM_CAPACITY_MAX[roomForm.type]})
+                  </label>
                   <input
                     type="number"
                     value={roomForm.capacity}
-                    onChange={(e) => setRoomForm({ ...roomForm, capacity: Number(e.target.value) })}
+                    onChange={(e) => setRoomForm({ ...roomForm, capacity: Math.min(Number(e.target.value), ROOM_CAPACITY_MAX[roomForm.type]) })}
                     className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
                     min="1"
+                    max={ROOM_CAPACITY_MAX[roomForm.type]}
                     required
                   />
                 </div>
@@ -446,14 +478,20 @@ const removePendingFile = (index: number) => {
               <div key={room.id} className="flex justify-between items-center bg-gray-50 p-3 rounded-lg text-sm">
                 <div>
                   <span className="font-medium text-gray-800">
-                    {room.type === 'SINGLE' ? 'Jednoosobowy' : room.type === 'DOUBLE' ? 'Dwuosobowy' : 'Apartament'}
+                    {roomTypeLabel[room.type] ?? room.type}
                   </span>
                   <span className="text-gray-500 ml-2">#{room.roomNumber}</span>
                   <span className="text-gray-400 ml-2">— {room.description}</span>
                 </div>
-                <div className="text-right">
+                <div className="flex items-center gap-4">
                   <span className="font-medium text-gray-800">{room.pricePerNight} PLN/noc</span>
-                  <span className="text-gray-400 ml-2">({room.capacity} os.)</span>
+                  <span className="text-gray-400">({room.capacity} os.)</span>
+                  <button
+                    onClick={() => handleDeleteRoom(room.id)}
+                    className="text-xs font-medium text-red-500 hover:text-red-700"
+                  >
+                    Usuń
+                  </button>
                 </div>
               </div>
             ))}

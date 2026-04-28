@@ -361,8 +361,14 @@ export class AdminController {
         return;
       }
 
-      if (!['SINGLE', 'DOUBLE', 'APARTMENT'].includes(type)) {
-        res.status(400).json({ message: 'Typ pokoju musi być SINGLE, DOUBLE lub APARTMENT' });
+      if (!['SINGLE', 'DOUBLE', 'TRIPLE', 'APARTMENT'].includes(type)) {
+        res.status(400).json({ message: 'Typ pokoju musi być SINGLE, DOUBLE, TRIPLE lub APARTMENT' });
+        return;
+      }
+
+      const CAPACITY_MAX: Record<string, number> = { SINGLE: 1, DOUBLE: 2, TRIPLE: 3, APARTMENT: 4 };
+      if (Number(capacity) > CAPACITY_MAX[type]) {
+        res.status(400).json({ message: `Pokój typu ${type} może pomieścić maksymalnie ${CAPACITY_MAX[type]} os.` });
         return;
       }
 
@@ -406,8 +412,15 @@ export class AdminController {
         return;
       }
 
-      if (type && !['SINGLE', 'DOUBLE', 'APARTMENT'].includes(type)) {
-        res.status(400).json({ message: 'Typ pokoju musi być SINGLE, DOUBLE lub APARTMENT' });
+      if (type && !['SINGLE', 'DOUBLE', 'TRIPLE', 'APARTMENT'].includes(type)) {
+        res.status(400).json({ message: 'Typ pokoju musi być SINGLE, DOUBLE, TRIPLE lub APARTMENT' });
+        return;
+      }
+
+      const CAPACITY_MAX: Record<string, number> = { SINGLE: 1, DOUBLE: 2, TRIPLE: 3, APARTMENT: 4 };
+      const resolvedType = type || room.type;
+      if (capacity && Number(capacity) > CAPACITY_MAX[resolvedType]) {
+        res.status(400).json({ message: `Pokój typu ${resolvedType} może pomieścić maksymalnie ${CAPACITY_MAX[resolvedType]} os.` });
         return;
       }
 
@@ -429,6 +442,43 @@ export class AdminController {
       });
     } catch (error) {
       console.error('Błąd edycji pokoju:', error);
+      res.status(500).json({ message: 'Błąd serwera' });
+    }
+  }
+
+  // DELETE /api/admin/rooms/:id — usuń pokój
+  static async deleteRoom(req: Request, res: Response): Promise<void> {
+    try {
+      const roomId = Number(req.params.id);
+
+      const room = await prisma.room.findUnique({ where: { id: roomId } });
+      if (!room) {
+        res.status(404).json({ message: 'Pokój nie znaleziony' });
+        return;
+      }
+
+      const activeReservations = await prisma.reservation.findMany({
+        where: {
+          roomId,
+          status: { in: ['CONFIRMED', 'PENDING'] },
+          checkOut: { gt: new Date() },
+        },
+      });
+      if (activeReservations.length > 0) {
+        res.status(409).json({
+          message: `Nie można usunąć pokoju. Posiada ${activeReservations.length} aktywnych rezerwacji.`,
+        });
+        return;
+      }
+
+      await prisma.$transaction([
+        prisma.reservation.deleteMany({ where: { roomId } }),
+        prisma.room.delete({ where: { id: roomId } }),
+      ]);
+
+      res.json({ message: 'Pokój usunięty' });
+    } catch (error) {
+      console.error('Błąd usuwania pokoju:', error);
       res.status(500).json({ message: 'Błąd serwera' });
     }
   }

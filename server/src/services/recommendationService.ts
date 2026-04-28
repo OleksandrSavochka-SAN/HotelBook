@@ -61,6 +61,13 @@ export async function getRecommendations(userId?: number, topN = 5) {
         'preferred-amenities': userAmenities,
         'user-cities': userCities,
       };
+    } else {
+      // Zalogowany bez historii — inne wagi: gwiazdki + udogodnienia ważniejsze niż cena
+      preferences = {
+        'preferred-amenities': [],
+        'user-cities': [],
+        weights: { stars: 0.40, price: 0.20, amenities: 0.30, popularity: 0.10, history: 0.0 },
+      };
     }
   }
 
@@ -109,6 +116,6 @@ export async function getRecommendations(userId?: number, topN = 5) {
   }).filter(Boolean);
 
   // 7. Zwróć z flagą personalizacji
-  const personalized = userId ? userReservations.length > 0 : false;
+  const personalized = !!userId;
   return { hotels: formattedHotels, personalized };
 }

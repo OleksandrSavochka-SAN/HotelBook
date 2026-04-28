@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar';
 import StarRating from '../components/StarRating';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import PolishDatePicker from '../components/PolishDatePicker';
 import type { City } from '../types/hotel';
 
 interface RecommendedHotel {
@@ -106,23 +107,18 @@ export default function HomePage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Data przyjazdu</label>
-              <input
-                type="date"
+              <PolishDatePicker
                 value={checkIn}
-                onChange={(e) => {
-                  setCheckIn(e.target.value);
-                  if (checkOut && e.target.value >= checkOut) setCheckOut('');
-                }}
+                onChange={(v) => { setCheckIn(v); if (checkOut && v >= checkOut) setCheckOut(''); }}
                 min={today}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Data wyjazdu</label>
-              <input
-                type="date"
+              <PolishDatePicker
                 value={checkOut}
-                onChange={(e) => setCheckOut(e.target.value)}
+                onChange={setCheckOut}
                 min={checkIn || today}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
@@ -173,16 +169,14 @@ export default function HomePage() {
           </h2>
           <p className="text-gray-500 mb-8">
             {personalized
-              ? 'Rekomendacje dopasowane do Twojej historii rezerwacji (silnik Clojure)'
-              : 'Najwyżej oceniane hotele w naszej ofercie (silnik Clojure)'}
+              ? 'Rekomendacje dopasowane do Twoich preferencji'
+              : 'Najwyżej oceniane hotele w naszej ofercie'}
           </p>
 
           {loadingRec && <p className="text-gray-400">Ładowanie rekomendacji...</p>}
 
           {!loadingRec && recommendations.length === 0 && (
-            <p className="text-gray-400">
-              Brak rekomendacji. Sprawdź, czy mikroserwis Clojure działa na porcie 3001.
-            </p>
+            <p className="text-gray-400">Brak rekomendacji.</p>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

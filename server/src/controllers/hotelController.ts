@@ -21,7 +21,7 @@ export class HotelController {
       } = req.query;
 
       // Budowanie warunków WHERE dla hotelu
-      const where: any = { status: 'ACTIVE' };
+      const where: any = { status: 'ACTIVE', rooms: { some: {} } };
 
       if (cityId) {
         where.cityId = Number(cityId);
@@ -82,41 +82,39 @@ export class HotelController {
         };
       }
 
-      // Sortowanie
-      let orderBy: any = { name: 'asc' };
-      if (sortBy === 'price_asc') {
-        orderBy = { rooms: { _min: { pricePerNight: 'asc' } } };
-      } else if (sortBy === 'price_desc') {
-        orderBy = { rooms: { _min: { pricePerNight: 'desc' } } };
-      } else if (sortBy === 'stars_desc') {
-        orderBy = { stars: 'desc' };
-      }
-
       // Paginacja
       const pageNum = Math.max(1, Number(page));
       const limitNum = Math.min(50, Math.max(1, Number(limit)));
       const skip = (pageNum - 1) * limitNum;
 
+      const include = {
+        city: true,
+        amenities: { include: { amenity: true } },
+        photos: { orderBy: { orderNum: 'asc' as const }, take: 1 },
+        rooms: { select: { pricePerNight: true } },
+      };
+
       // Zapytanie
-      const [hotels, total] = await Promise.all([
-        prisma.hotel.findMany({
-          where,
-          include: {
-            city: true,
-            amenities: { include: { amenity: true } },
-            photos: { orderBy: { orderNum: 'asc' }, take: 1 },
-            rooms: {
-              select: {
-                pricePerNight: true,
-              },
-            },
-          },
-          orderBy,
-          skip,
-          take: limitNum,
-        }),
-        prisma.hotel.count({ where }),
-      ]);
+      // Prisma 5.x nie obsługuje orderBy po _min relacji to-many — sortowanie po cenie odbywa się w JS
+      let hotels: Awaited<ReturnType<typeof prisma.hotel.findMany<{ include: typeof include }>>>;
+      let total: number;
+
+      if (sortBy === 'price_asc' || sortBy === 'price_desc') {
+        const all = await prisma.hotel.findMany({ where, include });
+        all.sort((a, b) => {
+          const aMin = a.rooms.length > 0 ? Math.min(...a.rooms.map((r) => r.pricePerNight)) : Infinity;
+          const bMin = b.rooms.length > 0 ? Math.min(...b.rooms.map((r) => r.pricePerNight)) : Infinity;
+          return sortBy === 'price_asc' ? aMin - bMin : bMin - aMin;
+        });
+        total = all.length;
+        hotels = all.slice(skip, skip + limitNum);
+      } else {
+        const orderBy: any = sortBy === 'stars_desc' ? { stars: 'desc' } : { name: 'asc' };
+        [hotels, total] = await Promise.all([
+          prisma.hotel.findMany({ where, include, orderBy, skip, take: limitNum }),
+          prisma.hotel.count({ where }),
+        ]);
+      }
 
       // Formatowanie — dodaj minimalną cenę do każdego hotelu
       const formatted = hotels.map((hotel) => {

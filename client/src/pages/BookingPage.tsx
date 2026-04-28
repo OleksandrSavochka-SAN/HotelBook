@@ -3,6 +3,7 @@ import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import PolishDatePicker from '../components/PolishDatePicker';
 import type { Room, HotelListItem } from '../types/hotel';
 
 interface RoomWithHotel extends Room {
@@ -183,7 +184,8 @@ export default function BookingPage() {
           <div className="bg-gray-50 rounded-lg p-4">
             <p className="font-medium text-gray-800">
               {room.type === 'SINGLE' ? 'Pokój jednoosobowy' :
-               room.type === 'DOUBLE' ? 'Pokój dwuosobowy' : 'Apartament'}
+               room.type === 'DOUBLE' ? 'Pokój dwuosobowy' :
+               room.type === 'TRIPLE' ? 'Pokój trzyosobowy' : 'Apartament'}
               {' '}&bull; Pokój {room.roomNumber}
             </p>
             <p className="text-sm text-gray-600">{room.description}</p>
@@ -201,13 +203,9 @@ export default function BookingPage() {
             <div className="grid grid-cols-2 gap-4 mb-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Check-in</label>
-                <input
-                  type="date"
+                <PolishDatePicker
                   value={checkIn}
-                  onChange={(e) => {
-                    setCheckIn(e.target.value);
-                    if (checkOut && e.target.value >= checkOut) setCheckOut('');
-                  }}
+                  onChange={(v) => { setCheckIn(v); if (checkOut && v >= checkOut) setCheckOut(''); }}
                   min={today}
                   required
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -215,10 +213,9 @@ export default function BookingPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Check-out</label>
-                <input
-                  type="date"
+                <PolishDatePicker
                   value={checkOut}
-                  onChange={(e) => setCheckOut(e.target.value)}
+                  onChange={setCheckOut}
                   min={checkIn || today}
                   required
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"

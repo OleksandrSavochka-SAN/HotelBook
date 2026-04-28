@@ -18,6 +18,7 @@ router.patch('/hotels/:id/status', AdminController.updateHotelStatus);
 router.delete('/hotels/:id', AdminController.deleteHotel);
 router.post('/hotels/:id/rooms', AdminController.createRoom);
 router.put('/rooms/:id', AdminController.updateRoom);
+router.delete('/rooms/:id', AdminController.deleteRoom);
 // Zdjęcia hoteli
 router.post('/hotels/:id/photos', uploadPhoto.single('photo'), AdminController.addPhoto);
 router.delete('/photos/:photoId', AdminController.deletePhoto);

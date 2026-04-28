@@ -19,7 +19,7 @@ export interface HotelPhoto {
 
 export interface Room {
   id: number;
-  type: 'SINGLE' | 'DOUBLE' | 'APARTMENT';
+  type: 'SINGLE' | 'DOUBLE' | 'TRIPLE' | 'APARTMENT';
   description: string;
   pricePerNight: number;
   capacity: number;

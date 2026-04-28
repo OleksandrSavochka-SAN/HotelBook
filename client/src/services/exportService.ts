@@ -83,7 +83,8 @@ export function generateVoucherPDF(data: VoucherData): void {
 
   const roomTypeLabel =
     data.roomType === 'SINGLE' ? 'Jednoosobowy' :
-    data.roomType === 'DOUBLE' ? 'Dwuosobowy' : 'Apartament';
+    data.roomType === 'DOUBLE' ? 'Dwuosobowy' :
+    data.roomType === 'TRIPLE' ? 'Trzyosobowy' : 'Apartament';
   addLine('Pokoj', `${roomTypeLabel} #${data.roomNumber}`);
 
   y += 5;
@@ -149,6 +150,7 @@ export function exportReservationsCSV(reservations: ReservationCSVRow[], filenam
   const roomTypeLabels: Record<string, string> = {
     SINGLE: 'Jednoosobowy',
     DOUBLE: 'Dwuosobowy',
+    TRIPLE: 'Trzyosobowy',
     APARTMENT: 'Apartament',
   };
 
