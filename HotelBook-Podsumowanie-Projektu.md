@@ -476,6 +476,41 @@ Sortowanie hoteli po cenie rosnąco i malejąco działa poprawnie.
 
 ---
 
+## ETAP 6.4: Poprawki kalendarza, filtrowania udogodnień i UI — ZAKOŃCZONY ✅
+
+### Co zostało zrobione:
+
+**Usunięcie kont testowych z UI** — usunięto hardcoded dane logowania
+(admin@hotelbook.pl / Admin123! oraz guest@hotelbook.pl / Guest123!)
+z ekranu logowania. Konta nadal istnieją w bazie danych.
+
+**Naprawa kalendarza dostępności — wyświetlanie dni** — kalendarz pokazywał
+dni z poprzedniego i następnego miesiąca. Naprawiono tak, żeby wyświetlał
+tylko dni bieżącego miesiąca, a puste miejsca były puste.
+
+**Naprawa kalendarza — błąd przesunięcia daty o -1 dzień** — kliknięcie
+daty 29 kwietnia zapisywało 28 kwietnia. Przyczyną był błąd strefy czasowej
+przy tworzeniu obiektu Date w JavaScript (UTC vs czas lokalny).
+Naprawiono tak, żeby kliknięta data była dokładnie tą datą która się zapisuje.
+
+**Naprawa filtrowania hoteli po udogodnieniach (logika AND)** — filtrowanie
+działało jako logika OR zamiast AND. Hotel bez WiFi pojawiał się
+przy filtrowaniu po WiFi. Naprawiono w hotelController.ts — hotel musi mieć
+WSZYSTKIE wybrane udogodnienia żeby się wyświetlić.
+
+**Naprawa filtrowania hoteli po udogodnieniach (hardkodowane ID)** — frontend
+miał hardkodowane ID udogodnień 1–8, niezgodne z faktycznymi ID w bazie danych
+(SQL Server generuje ID automatycznie). Dodano publiczny endpoint
+`GET /api/amenities` i frontend pobiera udogodnienia z API zamiast hardkodować.
+
+### Historia commitów Etapu 6:
+26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
+27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
+28. `ETAP 6.3: Poprawki UX — usuwanie pokoi, walidacja pojemności, polski datepicker, rekomendacje Clojure, naprawa sortowania po cenie`
+29. `ETAP 6.4: Poprawki kalendarza, filtrowania udogodnień i usunięcie kont testowych z UI`
+
+---
+
 ## Ważne decyzje techniczne i znane ograniczenia
 
 1. **Wirtualny portfel** — zamiast prawdziwych płatności; saldo przechowywane w tabeli `users`

@@ -36,20 +36,9 @@ export default function HotelListPage() {
   const [localMinPrice, setLocalMinPrice] = useState(minPrice);
   const [localMaxPrice, setLocalMaxPrice] = useState(maxPrice);
 
-  // Pobierz listę udogodnień (dla filtrów)
+  // Pobierz listę udogodnień z API (faktyczne ID z bazy)
   useEffect(() => {
-    // Nie mamy osobnego endpointu na amenities, ale możemy pobrać je z hoteli
-    // Na razie hardcodujemy z seed data
-    setAllAmenities([
-      { id: 1, name: 'WiFi', icon: 'wifi' },
-      { id: 2, name: 'Parking', icon: 'car' },
-      { id: 3, name: 'Basen', icon: 'waves' },
-      { id: 4, name: 'Restauracja', icon: 'utensils' },
-      { id: 5, name: 'Siłownia', icon: 'dumbbell' },
-      { id: 6, name: 'Klimatyzacja', icon: 'snowflake' },
-      { id: 7, name: 'Spa', icon: 'sparkles' },
-      { id: 8, name: 'Room Service', icon: 'bell' },
-    ]);
+    api.get<Amenity[]>('/amenities').then((res) => setAllAmenities(res.data));
   }, []);
 
   // Pobierz hotele

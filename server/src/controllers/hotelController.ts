@@ -34,11 +34,12 @@ export class HotelController {
 
       if (amenities) {
         const amenityIds = (amenities as string).split(',').map(Number);
-        where.amenities = {
-          some: {
-            amenityId: { in: amenityIds },
-          },
-        };
+        where.AND = [
+          ...(where.AND ?? []),
+          ...amenityIds.map((id) => ({
+            amenities: { some: { amenityId: id } },
+          })),
+        ];
       }
 
       // Filtr po cenie — hotel musi mieć pokój w przedziale cenowym

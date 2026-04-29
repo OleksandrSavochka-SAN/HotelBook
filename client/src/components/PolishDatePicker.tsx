@@ -11,13 +11,20 @@ interface Props {
 }
 
 export default function PolishDatePicker({ value, onChange, min, required, className }: Props) {
-  const selected = value ? new Date(value) : null;
-  const minDate  = min   ? new Date(min)   : undefined;
+  const selected = value ? new Date(value + 'T00:00:00') : null;
+  const minDate  = min   ? new Date(min   + 'T00:00:00') : undefined;
+
+  const toLocalDateString = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
 
   return (
     <DatePicker
       selected={selected}
-      onChange={(d) => onChange(d ? d.toISOString().split('T')[0] : '')}
+      onChange={(d) => onChange(d ? toLocalDateString(d) : '')}
       locale={pl}
       dateFormat="dd.MM.yyyy"
       placeholderText="dd.mm.rrrr"

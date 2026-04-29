@@ -10,6 +10,7 @@ import reservationRoutes from './routes/reservations';
 import adminRoutes from './routes/admin';
 import userRoutes from './routes/user';
 import recommendationRoutes from './routes/recommendations';
+import amenityRoutes from './routes/amenities';
 
 dotenv.config();
 
@@ -30,6 +31,7 @@ app.use('/api/reservations', reservationRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/recommendations', recommendationRoutes);
+app.use('/api/amenities', amenityRoutes);
 
 // Health check
 app.get('/api/health', async (_req, res) => {
