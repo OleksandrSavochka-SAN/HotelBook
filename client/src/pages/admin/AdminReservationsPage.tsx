@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import AdminLayout from '../../components/AdminLayout';
 import type { AdminReservation } from '../../types/admin';
 
 export default function AdminReservationsPage() {
+  const navigate = useNavigate();
   const [reservations, setReservations] = useState<AdminReservation[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -34,7 +36,6 @@ export default function AdminReservationsPage() {
     const colors: Record<string, string> = {
       CONFIRMED: 'bg-green-100 text-green-700',
       COMPLETED: 'bg-blue-100 text-blue-700',
-      PENDING: 'bg-yellow-100 text-yellow-700',
       CANCELLED: 'bg-red-100 text-red-700',
     };
     return (
@@ -46,11 +47,18 @@ export default function AdminReservationsPage() {
 
   return (
     <AdminLayout>
+      <button
+        onClick={() => navigate(-1)}
+        className="text-blue-600 hover:underline text-sm mb-4 inline-block"
+      >
+        &larr; Wróć
+      </button>
+
       <h1 className="text-2xl font-bold text-gray-800 mb-6">Wszystkie rezerwacje</h1>
 
       {/* Filtr statusu */}
       <div className="mb-4 flex gap-2">
-        {['', 'CONFIRMED', 'COMPLETED', 'PENDING', 'CANCELLED'].map((status) => (
+        {['', 'CONFIRMED', 'COMPLETED', 'CANCELLED'].map((status) => (
           <button
             key={status}
             onClick={() => { setStatusFilter(status); setPage(1); }}

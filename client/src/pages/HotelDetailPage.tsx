@@ -105,6 +105,13 @@ export default function HotelDetailPage() {
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
+        <button
+          onClick={() => navigate(-1)}
+          className="text-blue-600 hover:underline text-sm mb-4 inline-block"
+        >
+          &larr; Wróć do wyników
+        </button>
+
         {/* Nagłówek */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">

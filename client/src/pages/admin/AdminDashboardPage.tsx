@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import type { AdminStats } from '../../types/admin';
 import AdminLayout from '../../components/AdminLayout';
@@ -21,13 +22,13 @@ import {
 const STATUS_COLORS: Record<string, string> = {
   CONFIRMED: '#22c55e',
   COMPLETED: '#3b82f6',
-  PENDING: '#f59e0b',
   CANCELLED: '#ef4444',
 };
 
 const CITY_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6'];
 
 export default function AdminDashboardPage() {
+  const navigate = useNavigate();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -65,6 +66,13 @@ export default function AdminDashboardPage() {
 
   return (
     <AdminLayout>
+      <button
+        onClick={() => navigate(-1)}
+        className="text-blue-600 hover:underline text-sm mb-4 inline-block"
+      >
+        &larr; Wróć
+      </button>
+
       <h1 className="text-2xl font-bold text-gray-800 mb-6">Dashboard</h1>
 
       {/* Karty statystyk */}

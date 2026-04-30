@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import AdminLayout from '../../components/AdminLayout';
 
@@ -14,6 +14,7 @@ interface AdminHotel {
 }
 
 export default function AdminHotelsPage() {
+  const navigate = useNavigate();
   const [hotels, setHotels] = useState<AdminHotel[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
@@ -55,6 +56,13 @@ export default function AdminHotelsPage() {
 
   return (
     <AdminLayout>
+      <button
+        onClick={() => navigate(-1)}
+        className="text-blue-600 hover:underline text-sm mb-4 inline-block"
+      >
+        &larr; Wróć
+      </button>
+
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Zarządzanie hotelami</h1>
         <Link

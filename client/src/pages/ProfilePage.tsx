@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
 export default function ProfilePage() {
+  const navigate = useNavigate();
   const { user, updateUserLocally } = useAuth();
   const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
@@ -37,6 +39,10 @@ export default function ProfilePage() {
     const numAmount = Number(amount);
     if (!numAmount || numAmount <= 0) {
       setError('Podaj prawidłową kwotę');
+      return;
+    }
+    if (numAmount > 10000) {
+      setError('Kwota nie może przekraczać 10 000 PLN');
       return;
     }
 
@@ -111,6 +117,13 @@ export default function ProfilePage() {
       <Navbar />
 
       <main className="max-w-2xl mx-auto px-4 py-8">
+        <button
+          onClick={() => navigate(-1)}
+          className="text-blue-600 hover:underline text-sm mb-4 inline-block"
+        >
+          &larr; Wróć
+        </button>
+
         <h1 className="text-2xl font-bold text-gray-800 mb-6">Mój profil</h1>
 
         {/* ============ Dane osobowe ============ */}
@@ -213,7 +226,6 @@ export default function ProfilePage() {
               onChange={(e) => setAmount(e.target.value)}
               placeholder="Kwota doładowania (PLN)"
               min="1"
-              max="10000"
               step="1"
               className="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />

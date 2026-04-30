@@ -141,7 +141,6 @@ interface ReservationCSVRow {
 
 export function exportReservationsCSV(reservations: ReservationCSVRow[], filename = 'rezerwacje'): void {
   const statusLabels: Record<string, string> = {
-    PENDING: 'Oczekujaca',
     CONFIRMED: 'Potwierdzona',
     COMPLETED: 'Zakonczona',
     CANCELLED: 'Anulowana',

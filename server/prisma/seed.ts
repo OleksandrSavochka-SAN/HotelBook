@@ -449,7 +449,7 @@ async function main() {
       checkIn: new Date('2026-06-15'),
       checkOut: new Date('2026-06-18'),
       totalPrice: rooms[1].pricePerNight * 3,
-      status: 'PENDING',
+      status: 'CONFIRMED',
       reservationCode: 'HB-2026-0002',
       userId: guest.id,
       roomId: rooms[1].id,

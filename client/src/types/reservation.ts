@@ -3,7 +3,7 @@ export interface Reservation {
   checkIn: string;
   checkOut: string;
   totalPrice: number;
-  status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
+  status: 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
   reservationCode: string;
   createdAt: string;
   room: {

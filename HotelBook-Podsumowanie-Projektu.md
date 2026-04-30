@@ -432,10 +432,6 @@ D:\Visual_Studio_Code_LAB\JiPP\Projekt_LAB\HotelBook\
 - `deleteHotel`: usuwanie całego folderu hotelu z dysku po usunięciu z bazy
 - `deletePhoto`: działa poprawnie dla zagnieżdżonych ścieżek (bez zmian w kodzie)
 
-### Historia commitów Etapu 6:
-26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
-27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
-
 ---
 
 ## ETAP 6.3: Poprawki UX i logiki — ZAKOŃCZONY ✅
@@ -469,11 +465,6 @@ Użyty w HomePage.tsx i BookingPage.tsx.
 PrismaClientValidationError: Unknown argument '_min'.
 Sortowanie hoteli po cenie rosnąco i malejąco działa poprawnie.
 
-### Historia commitów Etapu 6:
-26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
-27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
-28. `ETAP 6.3: Poprawki UX — usuwanie pokoi, walidacja pojemności, polski datepicker, rekomendacje Clojure, naprawa sortowania po cenie`
-
 ---
 
 ## ETAP 6.4: Poprawki kalendarza, filtrowania udogodnień i UI — ZAKOŃCZONY ✅
@@ -503,11 +494,25 @@ miał hardkodowane ID udogodnień 1–8, niezgodne z faktycznymi ID w bazie dany
 (SQL Server generuje ID automatycznie). Dodano publiczny endpoint
 `GET /api/amenities` i frontend pobiera udogodnienia z API zamiast hardkodować.
 
+---
+
+## ETAP 6.5: Nawigacja i poprawki UX — ZAKOŃCZONY ✅
+
+### Co zostało zrobione:
+
+- Dodano przycisk „Wstecz" (navigate(-1)) w: HotelListPage, ReservationsPage, ProfilePage, AdminDashboardPage
+- Naprawiono bug nawigacji w BookingPage — eliminując pętlę Wstecz → BookingPage
+- Usunięto status PENDING — rezerwacje tworzone są od razu ze statusem CONFIRMED
+- Usunięto filtr „Oczekująca" z panelu admina i widoków użytkownika
+- Spolszczono komunikat walidacji portfela: „Kwota nie może przekraczać 10 000 PLN"
+- Usunięto przyciski „Wróć do panelu" z podstron admina (zastąpione przez navigate(-1))
+
 ### Historia commitów Etapu 6:
 26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
 27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
 28. `ETAP 6.3: Poprawki UX — usuwanie pokoi, walidacja pojemności, polski datepicker, rekomendacje Clojure, naprawa sortowania po cenie`
 29. `ETAP 6.4: Poprawki kalendarza, filtrowania udogodnień i usunięcie kont testowych z UI`
+30. `ETAP 6.5: Przycisk Wstecz, naprawa nawigacji BookingPage, usunięcie statusu PENDING, polska walidacja portfela`
 
 ---
 
@@ -515,7 +520,7 @@ miał hardkodowane ID udogodnień 1–8, niezgodne z faktycznymi ID w bazie dany
 
 1. **Wirtualny portfel** — zamiast prawdziwych płatności; saldo przechowywane w tabeli `users`
 2. **Ethereal e-mail** — testowy SMTP, nie wysyła prawdziwych e-maili; linki podglądu w konsoli serwera
-3. **Statusy rezerwacji** — PENDING, CONFIRMED, COMPLETED, CANCELLED; obecny flow: tworzenie → CONFIRMED (automatycznie)
+3. **Statusy rezerwacji** — CONFIRMED, COMPLETED, CANCELLED; rezerwacja tworzona jest od razu ze statusem CONFIRMED (status PENDING usunięty w Etapie 6.5)
 4. **Kod rezerwacji** — format HB-YYYY-XXXXXX (rok + 6 losowych cyfr), unikalny w bazie
 5. **maxStay** — per pokój (domyślnie 14 nocy), walidowany przy tworzeniu rezerwacji
 6. **Transakcje Prisma** — przy tworzeniu/anulowaniu rezerwacji (rezerwacja + portfel atomowo)

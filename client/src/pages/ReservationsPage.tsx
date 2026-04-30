@@ -1,18 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import api from '../services/api';
 import type { Reservation } from '../types/reservation';
 import { exportReservationsCSV } from '../services/exportService';
 
 const statusLabels: Record<string, { text: string; color: string }> = {
-  PENDING: { text: 'Oczekująca', color: 'bg-yellow-100 text-yellow-800' },
   CONFIRMED: { text: 'Potwierdzona', color: 'bg-green-100 text-green-800' },
   COMPLETED: { text: 'Zakończona', color: 'bg-gray-100 text-gray-800' },
   CANCELLED: { text: 'Anulowana', color: 'bg-red-100 text-red-800' },
 };
 
 export default function ReservationsPage() {
+  const navigate = useNavigate();
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -46,6 +46,13 @@ export default function ReservationsPage() {
       <Navbar />
 
       <main className="max-w-4xl mx-auto px-4 py-8">
+        <button
+          onClick={() => navigate(-1)}
+          className="text-blue-600 hover:underline text-sm mb-4 inline-block"
+        >
+          &larr; Wróć
+        </button>
+
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold text-gray-800">Moje rezerwacje</h1>
           {reservations.length > 0 && (

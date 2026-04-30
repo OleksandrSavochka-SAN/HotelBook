@@ -265,6 +265,13 @@ const removePendingFile = (index: number) => {
 
   return (
     <AdminLayout>
+      <button
+        onClick={() => navigate(-1)}
+        className="text-blue-600 hover:underline text-sm mb-4 inline-block"
+      >
+        &larr; Wróć
+      </button>
+
       <h1 className="text-2xl font-bold text-gray-800 mb-6">
         {isEditing ? 'Edytuj hotel' : 'Dodaj nowy hotel'}
       </h1>

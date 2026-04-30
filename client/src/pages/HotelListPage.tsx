@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import HotelCard from '../components/HotelCard';
 import api from '../services/api';
 import type { HotelListItem, Amenity, PaginationInfo } from '../types/hotel';
 
 export default function HotelListPage() {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Dane
@@ -145,6 +146,13 @@ export default function HotelListPage() {
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
+        <button
+          onClick={() => navigate('/')}
+          className="text-blue-600 hover:underline text-sm mb-4 inline-block"
+        >
+          &larr; Strona główna
+        </button>
+
         <div className="flex gap-6">
           {/* Panel filtrów (lewy) */}
           <aside className="w-64 shrink-0 hidden lg:block">

@@ -269,7 +269,7 @@ export class AdminController {
         const futureReservations = await prisma.reservation.count({
           where: {
             room: { hotelId: Number(id) },
-            status: { in: ['CONFIRMED', 'PENDING'] },
+            status: 'CONFIRMED',
             checkIn: { gt: today },
           },
         });
@@ -320,7 +320,7 @@ export class AdminController {
       const activeReservations = await prisma.reservation.findMany({
         where: {
           room: { hotelId },
-          status: { in: ['CONFIRMED', 'PENDING'] },
+          status: 'CONFIRMED',
           checkOut: { gt: new Date() },
         },
       });
@@ -460,7 +460,7 @@ export class AdminController {
       const activeReservations = await prisma.reservation.findMany({
         where: {
           roomId,
-          status: { in: ['CONFIRMED', 'PENDING'] },
+          status: 'CONFIRMED',
           checkOut: { gt: new Date() },
         },
       });

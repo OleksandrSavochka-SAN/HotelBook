@@ -96,14 +96,12 @@ export default function ReservationDetailPage() {
   }
 
   const statusColors: Record<string, string> = {
-    PENDING: 'bg-yellow-100 text-yellow-800',
     CONFIRMED: 'bg-green-100 text-green-800',
     COMPLETED: 'bg-gray-100 text-gray-800',
     CANCELLED: 'bg-red-100 text-red-800',
   };
 
   const statusLabels: Record<string, string> = {
-    PENDING: 'Oczekująca',
     CONFIRMED: 'Potwierdzona',
     COMPLETED: 'Zakończona',
     CANCELLED: 'Anulowana',
