@@ -507,12 +507,51 @@ miał hardkodowane ID udogodnień 1–8, niezgodne z faktycznymi ID w bazie dany
 - Spolszczono komunikat walidacji portfela: „Kwota nie może przekraczać 10 000 PLN"
 - Usunięto przyciski „Wróć do panelu" z podstron admina (zastąpione przez navigate(-1))
 
+---
+
+## ETAP 6.6: Paginacja, edycja pokoi, walidacja e-mail i poprawki UX — ZAKOŃCZONY ✅
+
+### Co zostało zrobione:
+
+**Przycisk „Wyczyść filtry"** — dodano do HotelListPage obok „Zastosuj filtry".
+Pojawia się tylko gdy aktywny jest co najmniej jeden filtr boczny. Jednym
+kliknięciem czyści gwiazdki, udogodnienia i zakres cenowy oraz resetuje
+paginację; kontekst wyszukiwania (miasto, daty, goście) pozostaje nienaruszony.
+
+**Walidacja e-mail po polsku (tylko litery łacińskie)** — LoginPage i RegisterPage:
+dodano `noValidate` na formularzach i własną walidację regex akceptującą wyłącznie
+znaki ASCII. Polski komunikat błędu „Podaj prawidłowy adres e-mail (tylko litery
+łacińskie)" zamiast komunikatu przeglądarki w języku systemu operacyjnego.
+
+**Nowe konto z saldem 0 PLN** — zmieniono domyślną wartość `walletBalance`
+z `1000.00` na `0` w schemacie Prisma. Migracja `20260501095338_wallet_default_zero`
+zaktualizowała wartość domyślną kolumny w SQL Server; istniejące konta bez zmian.
+
+**Edycja pokoi w panelu admina** — AdminHotelFormPage: przycisk „Edytuj" przy
+każdym pokoju otwiera formularz inline wypełniony aktualnymi danymi (typ, numer,
+cena, pojemność, opis, max pobyt). Zapisanie wywołuje istniejący endpoint
+`PUT /api/admin/rooms/:id`. Jednocześnie może być otwarty tylko jeden formularz.
+
+**Naprawa obcinania opisu w rekomendacjach** — usunięto klasę `flex-1` z elementu
+`<p>` z opisem hotelu w sekcji rekomendacji na HomePage. Opis jest teraz poprawnie
+obcinany wielokropkiem (`line-clamp-2`) identycznie jak w wynikach wyszukiwania.
+
+**Paginacja hoteli w panelu admina** — AdminHotelsPage i `getAllHotels`
+w adminController: 15 hoteli na stronę, numerowane przyciski pod tabelą.
+Backend zwraca `{ hotels, pagination: { page, limit, total, totalPages } }`.
+
+**Paginacja rezerwacji użytkownika** — ReservationsPage, `getAll`
+w reservationController oraz `getByUserId`/`countByUserId` w reservationService:
+10 rezerwacji na stronę, numerowane przyciski pod listą. Eksport CSV wykonuje
+osobne zapytanie (`limit=9999`) i zawsze eksportuje całą historię rezerwacji.
+
 ### Historia commitów Etapu 6:
 26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
 27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
 28. `ETAP 6.3: Poprawki UX — usuwanie pokoi, walidacja pojemności, polski datepicker, rekomendacje Clojure, naprawa sortowania po cenie`
 29. `ETAP 6.4: Poprawki kalendarza, filtrowania udogodnień i usunięcie kont testowych z UI`
 30. `ETAP 6.5: Przycisk Wstecz, naprawa nawigacji BookingPage, usunięcie statusu PENDING, polska walidacja portfela`
+31. `ETAP 6.6: Paginacja, edycja pokoi, walidacja e-mail, wyczyść filtry, poprawki UX`
 
 ---
 

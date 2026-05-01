@@ -77,6 +77,16 @@ export default function AdminHotelFormPage() {
     roomNumber: '',
   });
 
+  const [editingRoomId, setEditingRoomId] = useState<number | null>(null);
+  const [editRoomData, setEditRoomData] = useState({
+    type: 'SINGLE',
+    roomNumber: '',
+    pricePerNight: 200,
+    capacity: 1,
+    maxStay: 14,
+    description: '',
+  });
+
   // === Zdjęcia ===
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -201,6 +211,37 @@ export default function AdminHotelFormPage() {
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       alert(error.response?.data?.message || 'Błąd dodawania pokoju');
+    }
+  };
+
+  const handleEditRoom = (room: RoomItem) => {
+    setEditingRoomId(room.id);
+    setEditRoomData({
+      type: room.type,
+      roomNumber: room.roomNumber,
+      pricePerNight: room.pricePerNight,
+      capacity: room.capacity,
+      maxStay: room.maxStay,
+      description: room.description,
+    });
+    setShowRoomForm(false);
+  };
+
+  const handleUpdateRoom = async () => {
+    if (!editingRoomId) return;
+    try {
+      await api.put(`/admin/rooms/${editingRoomId}`, {
+        ...editRoomData,
+        pricePerNight: Number(editRoomData.pricePerNight),
+        capacity: Number(editRoomData.capacity),
+        maxStay: Number(editRoomData.maxStay),
+      });
+      const response = await api.get(`/hotels/${id}/rooms`);
+      setRooms(response.data);
+      setEditingRoomId(null);
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } } };
+      alert(error.response?.data?.message || 'Błąd edycji pokoju');
     }
   };
 
@@ -482,24 +523,122 @@ const removePendingFile = (index: number) => {
 
           <div className="space-y-2">
             {rooms.map((room) => (
-              <div key={room.id} className="flex justify-between items-center bg-gray-50 p-3 rounded-lg text-sm">
-                <div>
-                  <span className="font-medium text-gray-800">
-                    {roomTypeLabel[room.type] ?? room.type}
-                  </span>
-                  <span className="text-gray-500 ml-2">#{room.roomNumber}</span>
-                  <span className="text-gray-400 ml-2">— {room.description}</span>
+              <div key={room.id}>
+                <div className="flex justify-between items-center bg-gray-50 p-3 rounded-lg text-sm">
+                  <div>
+                    <span className="font-medium text-gray-800">
+                      {roomTypeLabel[room.type] ?? room.type}
+                    </span>
+                    <span className="text-gray-500 ml-2">#{room.roomNumber}</span>
+                    <span className="text-gray-400 ml-2">— {room.description}</span>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <span className="font-medium text-gray-800">{room.pricePerNight} PLN/noc</span>
+                    <span className="text-gray-400">({room.capacity} os.)</span>
+                    <button
+                      onClick={() => editingRoomId === room.id ? setEditingRoomId(null) : handleEditRoom(room)}
+                      className="text-xs font-medium text-blue-500 hover:text-blue-700"
+                    >
+                      {editingRoomId === room.id ? 'Anuluj' : 'Edytuj'}
+                    </button>
+                    <button
+                      onClick={() => handleDeleteRoom(room.id)}
+                      className="text-xs font-medium text-red-500 hover:text-red-700"
+                    >
+                      Usuń
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <span className="font-medium text-gray-800">{room.pricePerNight} PLN/noc</span>
-                  <span className="text-gray-400">({room.capacity} os.)</span>
-                  <button
-                    onClick={() => handleDeleteRoom(room.id)}
-                    className="text-xs font-medium text-red-500 hover:text-red-700"
-                  >
-                    Usuń
-                  </button>
-                </div>
+
+                {editingRoomId === room.id && (
+                  <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg mt-1">
+                    <div className="grid grid-cols-2 gap-3 mb-3">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">Typ</label>
+                        <select
+                          value={editRoomData.type}
+                          onChange={(e) => {
+                            const t = e.target.value;
+                            setEditRoomData({ ...editRoomData, type: t, capacity: Math.min(editRoomData.capacity, ROOM_CAPACITY_MAX[t]) });
+                          }}
+                          className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
+                        >
+                          <option value="SINGLE">Jednoosobowy</option>
+                          <option value="DOUBLE">Dwuosobowy</option>
+                          <option value="TRIPLE">Trzyosobowy</option>
+                          <option value="APARTMENT">Apartament (do 4 os.)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">Nr pokoju</label>
+                        <input
+                          type="text"
+                          value={editRoomData.roomNumber}
+                          onChange={(e) => setEditRoomData({ ...editRoomData, roomNumber: e.target.value })}
+                          className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">Cena/noc (PLN)</label>
+                        <input
+                          type="number"
+                          value={editRoomData.pricePerNight}
+                          onChange={(e) => setEditRoomData({ ...editRoomData, pricePerNight: Number(e.target.value) })}
+                          className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
+                          min="1"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">
+                          Pojemność (max {ROOM_CAPACITY_MAX[editRoomData.type]})
+                        </label>
+                        <input
+                          type="number"
+                          value={editRoomData.capacity}
+                          onChange={(e) => setEditRoomData({ ...editRoomData, capacity: Math.min(Number(e.target.value), ROOM_CAPACITY_MAX[editRoomData.type]) })}
+                          className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
+                          min="1"
+                          max={ROOM_CAPACITY_MAX[editRoomData.type]}
+                        />
+                      </div>
+                    </div>
+                    <div className="mb-3">
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Opis</label>
+                      <input
+                        type="text"
+                        value={editRoomData.description}
+                        onChange={(e) => setEditRoomData({ ...editRoomData, description: e.target.value })}
+                        className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Max pobyt (noce)</label>
+                      <input
+                        type="number"
+                        value={editRoomData.maxStay}
+                        onChange={(e) => setEditRoomData({ ...editRoomData, maxStay: Number(e.target.value) })}
+                        className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
+                        min="1"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={handleUpdateRoom}
+                        className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm hover:bg-blue-700 transition"
+                      >
+                        Zapisz zmiany
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingRoomId(null)}
+                        className="bg-gray-200 text-gray-700 px-4 py-1.5 rounded text-sm hover:bg-gray-300 transition"
+                      >
+                        Anuluj
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
             {rooms.length === 0 && <p className="text-gray-400 text-sm">Brak pokoi</p>}

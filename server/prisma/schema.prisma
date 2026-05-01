@@ -18,7 +18,7 @@ model User {
   firstName     String    @db.NVarChar(100)
   lastName      String    @db.NVarChar(100)
   role          String    @default("GUEST") @db.NVarChar(20)
-  walletBalance Float     @default(1000.00)
+  walletBalance Float     @default(0)
   isVerified    Boolean   @default(false)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt

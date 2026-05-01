@@ -112,14 +112,20 @@ export class ReservationService {
     return reservation;
   }
 
-  static async getByUserId(userId: number) {
+  static async getByUserId(userId: number, skip = 0, take = 10) {
     return prisma.reservation.findMany({
       where: { userId },
       include: {
         room: { include: { hotel: { include: { city: true } } } },
       },
       orderBy: { createdAt: 'desc' },
+      skip,
+      take,
     });
+  }
+
+  static async countByUserId(userId: number) {
+    return prisma.reservation.count({ where: { userId } });
   }
 
   static async getById(id: number, userId: number) {

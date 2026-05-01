@@ -219,7 +219,7 @@ export default function HomePage() {
                     {hotel.city.name} &bull; {hotel.address}
                   </p>
 
-                  <p className="text-sm text-gray-600 line-clamp-2 mb-3 flex-1">
+                  <p className="text-sm text-gray-600 line-clamp-2 mb-3">
                     {hotel.description}
                   </p>
 

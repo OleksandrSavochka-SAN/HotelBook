@@ -108,6 +108,28 @@ export default function HotelListPage() {
     setSearchParams(newParams);
   };
 
+  // Wyczyść filtry boczne
+  const clearFilters = () => {
+    setLocalStars([]);
+    setLocalAmenities([]);
+    setLocalMinPrice('');
+    setLocalMaxPrice('');
+
+    const newParams = new URLSearchParams(searchParams);
+    newParams.delete('stars');
+    newParams.delete('amenities');
+    newParams.delete('minPrice');
+    newParams.delete('maxPrice');
+    newParams.set('page', '1');
+    setSearchParams(newParams);
+  };
+
+  const hasActiveFilters =
+    localStars.length > 0 ||
+    localAmenities.length > 0 ||
+    localMinPrice !== '' ||
+    localMaxPrice !== '';
+
   // Zmiana sortowania
   const handleSortChange = (newSort: string) => {
     const newParams = new URLSearchParams(searchParams);
@@ -214,12 +236,22 @@ export default function HotelListPage() {
                 ))}
               </div>
 
-              <button
-                onClick={applyFilters}
-                className="w-full bg-blue-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
-              >
-                Zastosuj filtry
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={applyFilters}
+                  className="flex-1 bg-blue-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
+                >
+                  Zastosuj filtry
+                </button>
+                {hasActiveFilters && (
+                  <button
+                    onClick={clearFilters}
+                    className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg text-sm font-medium hover:bg-gray-300 transition"
+                  >
+                    Wyczyść
+                  </button>
+                )}
+              </div>
             </div>
           </aside>
 

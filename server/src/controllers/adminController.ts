@@ -29,19 +29,31 @@ export const uploadPhoto = multer({
 
 export class AdminController {
 
-  // GET /api/admin/hotels — lista WSZYSTKICH hoteli (w tym UNAVAILABLE)
-  static async getAllHotels(_req: Request, res: Response): Promise<void> {
+  // GET /api/admin/hotels — lista WSZYSTKICH hoteli (w tym UNAVAILABLE), z paginacją
+  static async getAllHotels(req: Request, res: Response): Promise<void> {
     try {
-      const hotels = await prisma.hotel.findMany({
-        orderBy: { id: 'asc' },
-        include: {
-          city: true,
-          rooms: true,
-          amenities: { include: { amenity: true } },
-        },
-      });
+      const page  = parseInt(req.query.page  as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 15;
+      const skip  = (page - 1) * limit;
 
-      res.json(hotels);
+      const [hotels, total] = await Promise.all([
+        prisma.hotel.findMany({
+          skip,
+          take: limit,
+          orderBy: { id: 'asc' },
+          include: {
+            city: true,
+            rooms: true,
+            amenities: { include: { amenity: true } },
+          },
+        }),
+        prisma.hotel.count(),
+      ]);
+
+      res.json({
+        hotels,
+        pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      });
     } catch (error) {
       console.error('Błąd pobierania hoteli (admin):', error);
       res.status(500).json({ message: 'Błąd serwera' });

@@ -18,11 +18,16 @@ export default function AdminHotelsPage() {
   const [hotels, setHotels] = useState<AdminHotel[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const fetchHotels = async () => {
     try {
-      const response = await api.get<AdminHotel[]>('/admin/hotels');
-      setHotels(response.data);
+      const response = await api.get<{ hotels: AdminHotel[]; pagination: { totalPages: number } }>(
+        '/admin/hotels', { params: { page, limit: 15 } }
+      );
+      setHotels(response.data.hotels);
+      setTotalPages(response.data.pagination.totalPages);
     } catch {
       console.error('Błąd pobierania hoteli');
     } finally {
@@ -30,7 +35,10 @@ export default function AdminHotelsPage() {
     }
   };
 
-  useEffect(() => { fetchHotels(); }, []);
+  useEffect(() => {
+    fetchHotels();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
 
   const handleDelete = async (hotelId: number) => {
     try {
@@ -140,6 +148,25 @@ export default function AdminHotelsPage() {
           </table>
         </div>
       )}
+
+      {totalPages > 1 && (
+        <div className="flex justify-center gap-2 mt-4">
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+            <button
+              key={p}
+              onClick={() => setPage(p)}
+              className={`px-3 py-1.5 rounded text-sm ${
+                p === page
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+              }`}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      )}
+
       {deleteConfirmId !== null && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl shadow-xl p-6 max-w-sm w-full mx-4">

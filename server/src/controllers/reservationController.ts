@@ -20,8 +20,19 @@ export class ReservationController {
   // GET /api/reservations
   static async getAll(req: Request, res: Response): Promise<void> {
     try {
-      const reservations = await ReservationService.getByUserId(req.user!.userId);
-      res.json(reservations);
+      const page  = parseInt(req.query.page  as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 10;
+      const skip  = (page - 1) * limit;
+
+      const [reservations, total] = await Promise.all([
+        ReservationService.getByUserId(req.user!.userId, skip, limit),
+        ReservationService.countByUserId(req.user!.userId),
+      ]);
+
+      res.json({
+        reservations,
+        pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      });
     } catch (error: any) {
       res.status(500).json({ message: 'Błąd pobierania rezerwacji' });
     }

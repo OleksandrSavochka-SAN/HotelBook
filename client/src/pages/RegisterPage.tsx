@@ -27,6 +27,12 @@ export default function RegisterPage() {
       return;
     }
 
+    const emailRegex = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(email)) {
+      setError('Podaj prawidłowy adres e-mail (tylko litery łacińskie)');
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -52,7 +58,7 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="flex gap-4">
             <div className="flex-1">
               <label className="block text-sm font-medium text-gray-700 mb-1">

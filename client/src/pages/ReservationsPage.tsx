@@ -15,30 +15,51 @@ export default function ReservationsPage() {
   const navigate = useNavigate();
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
-    api
-      .get<Reservation[]>('/reservations')
-      .then((res) => setReservations(res.data))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
+    const fetchReservations = async () => {
+      setLoading(true);
+      try {
+        const res = await api.get<{
+          reservations: Reservation[];
+          pagination: { totalPages: number; total: number };
+        }>('/reservations', { params: { page, limit: 10 } });
+        setReservations(res.data.reservations);
+        setTotalPages(res.data.pagination.totalPages);
+        setTotal(res.data.pagination.total);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchReservations();
+  }, [page]);
 
   const formatDate = (d: string) => new Date(d).toLocaleDateString('pl-PL');
 
-  const handleExportCSV = () => {
-    const csvData = reservations.map((r) => ({
-      reservationCode: r.reservationCode,
-      hotelName: r.room?.hotel?.name || '',
-      cityName: r.room?.hotel?.city?.name || '',
-      roomType: r.room?.type || '',
-      checkIn: r.checkIn,
-      checkOut: r.checkOut,
-      totalPrice: Number(r.totalPrice),
-      status: r.status,
-    }));
-
-    exportReservationsCSV(csvData, `moje-rezerwacje-${new Date().toISOString().split('T')[0]}`);
+  const handleExportCSV = async () => {
+    try {
+      const res = await api.get<{ reservations: Reservation[] }>(
+        '/reservations', { params: { limit: 9999 } }
+      );
+      const csvData = res.data.reservations.map((r) => ({
+        reservationCode: r.reservationCode,
+        hotelName: r.room?.hotel?.name || '',
+        cityName: r.room?.hotel?.city?.name || '',
+        roomType: r.room?.type || '',
+        checkIn: r.checkIn,
+        checkOut: r.checkOut,
+        totalPrice: Number(r.totalPrice),
+        status: r.status,
+      }));
+      exportReservationsCSV(csvData, `moje-rezerwacje-${new Date().toISOString().split('T')[0]}`);
+    } catch {
+      console.error('Błąd eksportu CSV');
+    }
   };
 
   return (
@@ -55,7 +76,7 @@ export default function ReservationsPage() {
 
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold text-gray-800">Moje rezerwacje</h1>
-          {reservations.length > 0 && (
+          {total > 0 && (
             <button
               onClick={handleExportCSV}
               className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition"
@@ -107,6 +128,24 @@ export default function ReservationsPage() {
                 </Link>
               );
             })}
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className="flex justify-center gap-2 mt-6">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+              <button
+                key={p}
+                onClick={() => setPage(p)}
+                className={`px-3 py-1.5 rounded text-sm ${
+                  p === page
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                }`}
+              >
+                {p}
+              </button>
+            ))}
           </div>
         )}
       </main>
