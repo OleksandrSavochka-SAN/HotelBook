@@ -2,7 +2,29 @@ import cron from 'node-cron';
 import prisma from '../utils/prisma';
 import { sendCheckInReminder } from './emailService';
 
+async function completeExpiredReservations(): Promise<void> {
+  const now = new Date();
+  const result = await prisma.reservation.updateMany({
+    where: {
+      status: 'CONFIRMED',
+      checkOut: { lt: now },
+    },
+    data: { status: 'COMPLETED' },
+  });
+  if (result.count > 0) {
+    console.log(`[Scheduler] Zakończono ${result.count} wygasłych rezerwacji → COMPLETED`);
+  }
+}
+
 export function startScheduler(): void {
+  // Natychmiastowe wywołanie przy starcie — naprawa istniejących przeterminowanych rezerwacji
+  completeExpiredReservations().catch(console.error);
+
+  // Co godzinę zamykaj rezerwacje po dacie check-out
+  cron.schedule('0 * * * *', () => {
+    completeExpiredReservations().catch(console.error);
+  });
+
   // Co godzinę sprawdzaj rezerwacje z check-in w ciągu 24h
   cron.schedule('0 * * * *', async () => {
     console.log('[Scheduler] Sprawdzam rezerwacje z check-in w ciągu 24h...');
@@ -67,5 +89,5 @@ export function startScheduler(): void {
     }
   });
 
-  console.log('[Scheduler] Cron job uruchomiony — sprawdzanie co godzinę');
+  console.log('[Scheduler] Cron joby uruchomione — sprawdzanie co godzinę');
 }

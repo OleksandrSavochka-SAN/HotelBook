@@ -36,18 +36,32 @@ export class AdminController {
       const limit = parseInt(req.query.limit as string) || 15;
       const skip  = (page - 1) * limit;
 
+      const cityId      = req.query.cityId ? Number(req.query.cityId) : undefined;
+      const stars       = req.query.stars  ? Number(req.query.stars)  : undefined;
+      const statusParam = req.query.status   as string | undefined;
+      const hotelName   = req.query.hotelName as string | undefined;
+      const roomType    = req.query.roomType  as string | undefined;
+
+      const where: Record<string, unknown> = {};
+      if (cityId)      where.cityId = cityId;
+      if (stars)       where.stars  = stars;
+      if (statusParam) where.status = statusParam;
+      if (hotelName)   where.name   = { contains: hotelName };
+      if (roomType)    where.rooms  = { some: { type: roomType } };
+
       const [hotels, total] = await Promise.all([
         prisma.hotel.findMany({
           skip,
           take: limit,
           orderBy: { id: 'asc' },
+          where,
           include: {
             city: true,
             rooms: true,
             amenities: { include: { amenity: true } },
           },
         }),
-        prisma.hotel.count(),
+        prisma.hotel.count({ where }),
       ]);
 
       res.json({
@@ -384,6 +398,11 @@ export class AdminController {
         return;
       }
 
+      if (maxStay !== undefined && (Number(maxStay) < 1 || Number(maxStay) > 14)) {
+        res.status(400).json({ message: 'Maksymalny pobyt musi wynosić od 1 do 14 nocy' });
+        return;
+      }
+
       const hotel = await prisma.hotel.findUnique({ where: { id: Number(id) } });
       if (!hotel) {
         res.status(404).json({ message: 'Hotel nie znaleziony' });
@@ -449,6 +468,11 @@ export class AdminController {
       const resolvedType = type || room.type;
       if (capacity && Number(capacity) > CAPACITY_MAX[resolvedType]) {
         res.status(400).json({ message: `Pokój typu ${resolvedType} może pomieścić maksymalnie ${CAPACITY_MAX[resolvedType]} os.` });
+        return;
+      }
+
+      if (maxStay !== undefined && (Number(maxStay) < 1 || Number(maxStay) > 14)) {
+        res.status(400).json({ message: 'Maksymalny pobyt musi wynosić od 1 do 14 nocy' });
         return;
       }
 
@@ -747,11 +771,42 @@ export class AdminController {
   // GET /api/admin/reservations — lista wszystkich rezerwacji (dla admina)
   static async getAllReservations(req: Request, res: Response): Promise<void> {
     try {
-      const { status, page = '1', limit = '20' } = req.query;
+      const { status, page = '1', limit = '20', guestSearch, hotelSearch,
+              cityId, roomType, checkInFrom, checkInTo, minPrice, maxPrice } = req.query;
 
       const where: Record<string, unknown> = {};
-      if (status && typeof status === 'string') {
-        where.status = status;
+      if (status && typeof status === 'string') where.status = status;
+
+      if (guestSearch) {
+        where.user = { OR: [
+          { firstName: { contains: String(guestSearch) } },
+          { lastName:  { contains: String(guestSearch) } },
+        ]};
+      }
+
+      const hotelWhere: Record<string, unknown> = {};
+      if (hotelSearch) hotelWhere.name   = { contains: String(hotelSearch) };
+      if (cityId)      hotelWhere.cityId = Number(cityId);
+
+      const roomWhere: Record<string, unknown> = {};
+      if (Object.keys(hotelWhere).length) roomWhere.hotel = hotelWhere;
+      if (roomType) roomWhere.type = String(roomType);
+      if (Object.keys(roomWhere).length) where.room = roomWhere;
+
+      if (checkInFrom && checkInTo) {
+        where.checkIn  = { gte: new Date(String(checkInFrom)) };
+        where.checkOut = { lte: new Date(String(checkInTo)) };
+      } else if (checkInFrom) {
+        where.checkIn = { gte: new Date(String(checkInFrom)) };
+      } else if (checkInTo) {
+        where.checkOut = { lte: new Date(String(checkInTo)) };
+      }
+
+      if (minPrice || maxPrice) {
+        const priceFilter: Record<string, number> = {};
+        if (minPrice) priceFilter.gte = Number(minPrice);
+        if (maxPrice) priceFilter.lte = Number(maxPrice);
+        where.totalPrice = priceFilter;
       }
 
       const pageNum = Math.max(1, Number(page));

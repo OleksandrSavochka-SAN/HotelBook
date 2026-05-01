@@ -117,7 +117,7 @@ export default function ReservationDetailPage() {
 
       <main className="max-w-2xl mx-auto px-4 py-8">
         <button
-          onClick={() => navigate('/reservations')}
+          onClick={() => navigate(-1)}
           className="text-blue-600 hover:underline text-sm mb-4 inline-block"
         >
           &larr; Wróć do listy rezerwacji

@@ -2,22 +2,78 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import AdminLayout from '../../components/AdminLayout';
+import PolishDatePicker from '../../components/PolishDatePicker';
 import type { AdminReservation } from '../../types/admin';
+
+interface City {
+  id: number;
+  name: string;
+}
+
+interface FilterState {
+  guestSearch: string;
+  hotelSearch: string;
+  cityId: string;
+  roomType: string;
+  checkInFrom: string;
+  checkInTo: string;
+  minPrice: string;
+  maxPrice: string;
+}
+
+const EMPTY_FILTERS: FilterState = {
+  guestSearch: '', hotelSearch: '', cityId: '', roomType: '',
+  checkInFrom: '', checkInTo: '', minPrice: '', maxPrice: '',
+};
+
+const ROOM_TYPE_PL: Record<string, string> = {
+  SINGLE:    'Jednoosobowy',
+  DOUBLE:    'Dwuosobowy',
+  TRIPLE:    'Trzyosobowy',
+  APARTMENT: 'Apartament',
+};
+
+function loadReservationsFilters() {
+  try {
+    const s = sessionStorage.getItem('adminReservationsFilters');
+    return s ? JSON.parse(s) : null;
+  } catch { return null; }
+}
 
 export default function AdminReservationsPage() {
   const navigate = useNavigate();
   const [reservations, setReservations] = useState<AdminReservation[]>([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
+  const savedR = loadReservationsFilters();
+  const [page, setPage] = useState<number>(savedR?.page ?? 1);
   const [totalPages, setTotalPages] = useState(1);
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>(savedR?.statusFilter ?? '');
+  const [draft, setDraft] = useState<FilterState>(savedR?.draft ?? EMPTY_FILTERS);
+  const [applied, setApplied] = useState<FilterState>(savedR?.applied ?? EMPTY_FILTERS);
+  const [cities, setCities] = useState<City[]>([]);
+
+  useEffect(() => {
+    api.get<City[]>('/cities').then(r => setCities(r.data)).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    sessionStorage.setItem('adminReservationsFilters', JSON.stringify({ draft, applied, page, statusFilter }));
+  }, [draft, applied, page, statusFilter]);
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
         const params: Record<string, string | number> = { page, limit: 15 };
-        if (statusFilter) params.status = statusFilter;
+        if (statusFilter)        params.status       = statusFilter;
+        if (applied.guestSearch) params.guestSearch  = applied.guestSearch;
+        if (applied.hotelSearch) params.hotelSearch  = applied.hotelSearch;
+        if (applied.cityId)      params.cityId       = applied.cityId;
+        if (applied.roomType)    params.roomType     = applied.roomType;
+        if (applied.checkInFrom) params.checkInFrom  = applied.checkInFrom;
+        if (applied.checkInTo)   params.checkInTo    = applied.checkInTo;
+        if (applied.minPrice)    params.minPrice     = applied.minPrice;
+        if (applied.maxPrice)    params.maxPrice     = applied.maxPrice;
 
         const response = await api.get('/admin/reservations', { params });
         setReservations(response.data.reservations);
@@ -28,9 +84,21 @@ export default function AdminReservationsPage() {
         setLoading(false);
       }
     };
-
     fetchData();
-  }, [page, statusFilter]);
+  }, [page, statusFilter, applied]);
+
+  function applyFilters() {
+    setApplied({ ...draft });
+    setPage(1);
+  }
+
+  function clearFilters() {
+    setDraft(EMPTY_FILTERS);
+    setApplied(EMPTY_FILTERS);
+    setPage(1);
+  }
+
+  const isFiltered = Object.values(applied).some(v => v !== '');
 
   const statusBadge = (status: string) => {
     const colors: Record<string, string> = {
@@ -54,7 +122,119 @@ export default function AdminReservationsPage() {
         &larr; Wróć
       </button>
 
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">Wszystkie rezerwacje</h1>
+      <h1 className="text-2xl font-bold text-gray-800 mb-4">Wszystkie rezerwacje</h1>
+
+      {/* Panel filtrów */}
+      <div className="bg-white rounded-lg shadow-sm p-4 mb-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Gość (imię lub nazwisko)</label>
+            <input
+              type="text"
+              value={draft.guestSearch}
+              onChange={e => setDraft(d => ({ ...d, guestSearch: e.target.value }))}
+              onKeyDown={e => e.key === 'Enter' && applyFilters()}
+              placeholder="np. Kowalski"
+              className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Nazwa hotelu</label>
+            <input
+              type="text"
+              value={draft.hotelSearch}
+              onChange={e => setDraft(d => ({ ...d, hotelSearch: e.target.value }))}
+              onKeyDown={e => e.key === 'Enter' && applyFilters()}
+              placeholder="np. Hotel Praga"
+              className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Miasto</label>
+            <select
+              value={draft.cityId}
+              onChange={e => setDraft(d => ({ ...d, cityId: e.target.value }))}
+              className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm"
+            >
+              <option value="">Wszystkie miasta</option>
+              {cities.map(c => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Typ pokoju</label>
+            <select
+              value={draft.roomType}
+              onChange={e => setDraft(d => ({ ...d, roomType: e.target.value }))}
+              className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm"
+            >
+              <option value="">Wszystkie typy</option>
+              <option value="SINGLE">Jednoosobowy</option>
+              <option value="DOUBLE">Dwuosobowy</option>
+              <option value="TRIPLE">Trzyosobowy</option>
+              <option value="APARTMENT">Apartament</option>
+            </select>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Cena min (PLN)</label>
+            <input
+              type="number"
+              value={draft.minPrice}
+              onChange={e => setDraft(d => ({ ...d, minPrice: e.target.value }))}
+              min="0"
+              placeholder="0"
+              className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Cena max (PLN)</label>
+            <input
+              type="number"
+              value={draft.maxPrice}
+              onChange={e => setDraft(d => ({ ...d, maxPrice: e.target.value }))}
+              min="0"
+              placeholder="∞"
+              className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Check-in od</label>
+            <PolishDatePicker
+              value={draft.checkInFrom}
+              onChange={val => setDraft(d => ({ ...d, checkInFrom: val }))}
+              className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Check-in do</label>
+            <PolishDatePicker
+              value={draft.checkInTo}
+              onChange={val => setDraft(d => ({ ...d, checkInTo: val }))}
+              min={draft.checkInFrom || undefined}
+              className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm"
+            />
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={applyFilters}
+            className="bg-blue-600 text-white px-5 py-1.5 rounded text-sm hover:bg-blue-700 transition"
+          >
+            Szukaj
+          </button>
+          {isFiltered && (
+            <button
+              onClick={clearFilters}
+              className="bg-gray-100 text-gray-600 px-4 py-1.5 rounded text-sm hover:bg-gray-200 transition"
+            >
+              Wyczyść filtry
+            </button>
+          )}
+        </div>
+      </div>
 
       {/* Filtr statusu */}
       <div className="mb-4 flex gap-2">
@@ -91,7 +271,13 @@ export default function AdminReservationsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {reservations.map((r) => (
+                {reservations.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-6 text-center text-gray-400">
+                      Brak rezerwacji spełniających kryteria wyszukiwania
+                    </td>
+                  </tr>
+                ) : reservations.map((r) => (
                   <tr key={r.id} className="hover:bg-gray-50">
                     <td className="px-4 py-3 font-mono text-xs text-gray-600">{r.reservationCode}</td>
                     <td className="px-4 py-3">
@@ -103,7 +289,7 @@ export default function AdminReservationsPage() {
                       <div className="text-gray-400 text-xs">{r.room.hotel.city.name}</div>
                     </td>
                     <td className="px-4 py-3 text-gray-600">
-                      {r.room.type} #{r.room.roomNumber}
+                      {ROOM_TYPE_PL[r.room.type] ?? r.room.type} #{r.room.roomNumber}
                     </td>
                     <td className="px-4 py-3 text-xs text-gray-600">
                       {new Date(r.checkIn).toLocaleDateString('pl-PL')} — {new Date(r.checkOut).toLocaleDateString('pl-PL')}
@@ -118,7 +304,6 @@ export default function AdminReservationsPage() {
             </table>
           </div>
 
-          {/* Paginacja */}
           {totalPages > 1 && (
             <div className="flex justify-center gap-2 mt-4">
               {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (

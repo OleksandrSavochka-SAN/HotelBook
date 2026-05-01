@@ -587,6 +587,37 @@ tylko przy dodawaniu pierwszego pokoju danego typu; przy kolejnych dziedziczony
 automatycznie. Walidacja opisana po polsku jako inline error (nie systemowy popup
 przeglądarki).
 
+## ETAP 6.8: Persystencja filtrów admina, polskie typy pokoi, naprawa filtrowania dat i nawigacji — ZAKOŃCZONY ✅
+
+### Co zostało zrobione:
+
+**Persystencja filtrów w panelu admina** — AdminHotelsPage i AdminReservationsPage:
+filtry (miasto, typ pokoju, status, daty, cena itp.) oraz numer strony zapisywane
+do sessionStorage. Po wejściu w edycję hotelu i powrocie strzałką „Wróć" filtry
+są przywracane — nie trzeba ponownie ustawiać kryteriów.
+
+**Polskie typy pokoi w tabeli rezerwacji (admin)** — kolumna „Pokój"
+w AdminReservationsPage wyświetla teraz „Dwuosobowy #201" zamiast „DOUBLE #201".
+Dodano słownik ROOM_TYPE_PL (SINGLE→Jednoosobowy, DOUBLE→Dwuosobowy,
+TRIPLE→Trzyosobowy, APARTMENT→Apartament).
+
+**Naprawa filtrowania dat — obie daty** — przy wyborze „Check-in od" i „Check-in do"
+rezerwacje muszą mieścić się w pełni w oknie: checkIn >= od AND checkOut <= do.
+Wcześniej filtrowano tylko checkIn, co powodowało wyświetlanie rezerwacji
+z check-outem po wybranej dacie końcowej.
+
+**Naprawa filtrowania dat — tylko data „do"** — przy wyborze wyłącznie
+„Check-in do" filtrowanie odbywa się po checkOut <= do (pobyt kończy się przed tą datą),
+a nie po checkIn <= do. Semantyka symetryczna: „od" dotyczy początku pobytu,
+„do" dotyczy końca pobytu.
+
+**Naprawa pętli nawigacji w szczegółach rezerwacji** — przycisk „Wróć do listy
+rezerwacji" w ReservationDetailPage zmieniony z navigate('/reservations')
+na navigate(-1). Poprzednia wersja pushowała nowy wpis do historii, powodując
+pętlę: Wstecz → szczegóły → Wstecz → lista → Wstecz → szczegóły...
+
+---
+
 ### Historia commitów Etapu 6:
 26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
 27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
@@ -595,6 +626,7 @@ przeglądarki).
 30. `ETAP 6.5: Przycisk Wstecz, naprawa nawigacji BookingPage, usunięcie statusu PENDING, polska walidacja portfela`
 31. `ETAP 6.6: Paginacja, edycja pokoi, walidacja e-mail, wyczyść filtry, poprawki UX`
 32. `ETAP 6.7: Grupowanie pokoi po typie, auto-przydzielanie, auto-numeracja, przepływ dat w URL, walidacja gości`
+33. `ETAP 6.8: Persystencja filtrów admina, polskie typy pokoi, naprawa dat i nawigacji`
 
 ---
 

@@ -575,13 +575,14 @@ const removePendingFile = (index: number) => {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-600 mb-1">Max pobyt (noce)</label>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">Max pobyt (1–14 nocy)</label>
                         <input
                           type="number"
                           value={editTypeData.maxStay}
-                          onChange={(e) => setEditTypeData({ ...editTypeData, maxStay: Number(e.target.value) })}
+                          onChange={(e) => setEditTypeData({ ...editTypeData, maxStay: Math.min(Math.max(1, Number(e.target.value)), 14) })}
                           className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
                           min="1"
+                          max="14"
                         />
                       </div>
                       <div>
@@ -646,13 +647,14 @@ const removePendingFile = (index: number) => {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-gray-600 mb-1">Max pobyt (noce)</label>
+                        <label className="block text-xs font-medium text-gray-600 mb-1">Max pobyt (1–14 nocy)</label>
                         <input
                           type="number"
                           value={addTypeData.maxStay}
-                          onChange={(e) => setAddTypeData({ ...addTypeData, maxStay: Number(e.target.value) })}
+                          onChange={(e) => setAddTypeData({ ...addTypeData, maxStay: Math.min(Math.max(1, Number(e.target.value)), 14) })}
                           className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm"
                           min="1"
+                          max="14"
                           required
                         />
                       </div>
