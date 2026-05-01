@@ -545,6 +545,48 @@ w reservationController oraz `getByUserId`/`countByUserId` w reservationService:
 10 rezerwacji na stronę, numerowane przyciski pod listą. Eksport CSV wykonuje
 osobne zapytanie (`limit=9999`) i zawsze eksportuje całą historię rezerwacji.
 
+---
+
+## ETAP 6.7: Grupowanie pokoi, flow rezerwacji, walidacja gości — ZAKOŃCZONY ✅
+
+### Co zostało zrobione:
+
+**Grupowanie pokoi po typie** — HotelDetailPage zamiast indywidualnych pokoi (101, 102…)
+wyświetla grupy SINGLE / DOUBLE / TRIPLE / APARTMENT z licznikiem „X z Y dostępnych".
+Badge kolorowy: zielony (wszystkie wolne), żółty (częściowo zajęte), czerwony (brak wolnych).
+Backend `GET /api/hotels/:id/rooms` zmieniony z `Room[]` na `RoomGroup[]` — grupowanie
+i liczenie wolnych pokoi po stronie serwera.
+
+**Automatyczny wybór pokoju przez backend** — `POST /api/reservations` przyjmuje teraz
+`hotelId + roomType` zamiast `roomId`. Backend automatycznie wybiera pierwszy wolny pokój
+danego typu (sortowanie po numerze). Numer pokoju (np. 101) pojawia się dopiero
+w ekranie potwierdzenia rezerwacji.
+
+**Auto-numeracja pokoi w panelu admina** — przy dodawaniu pokoju numer generowany
+automatycznie według serii: SINGLE→1xx, DOUBLE→2xx, TRIPLE→3xx, APARTMENT→4xx
+(np. max istniejący 102 → nowy 103). Admin nie wpisuje numeru ręcznie.
+
+**Spójny przepływ dat w URL** — `checkIn`, `checkOut`, `guests` przekazywane jako
+query params przez cały flow: HomePage → HotelListPage (HotelCard) → HotelDetailPage
+→ BookingPage. Daty nie giną przy przejściu między stronami.
+
+**Inline date picker na stronie hotelu** — HotelDetailPage: jeśli daty są w URL →
+wyświetla potwierdzenie „Dostępne pokoje w wybranym terminie" z opcją „Zmień daty";
+jeśli brak dat → pokazuje picker z PolishDatePicker + pole gości i przycisk
+„Sprawdź dostępność" (refetch pokoi z nowymi datami).
+
+**Walidacja liczby gości** — input gości ograniczony do max 4. Jeśli `guests > room.capacity`:
+na HotelDetailPage przycisk „Zarezerwuj" zastąpiony komunikatem „Za mała pojemność";
+na BookingPage czerwony blok ostrzegawczy i zablokowany przycisk zatwierdzenia.
+Logika jednostronna: mniej gości może rezerwować większy pokój, ale nie odwrotnie.
+
+**Zarządzanie pokojami per typ w panelu admina** — AdminHotelFormPage: zamiast listy
+indywidualnych pokoi — 4 sekcje per typ. „Edytuj typ" zmienia cenę/opis/maxStay
+dla wszystkich pokoi danego typu jednocześnie (`Promise.all`). Opis pokoju wymagany
+tylko przy dodawaniu pierwszego pokoju danego typu; przy kolejnych dziedziczony
+automatycznie. Walidacja opisana po polsku jako inline error (nie systemowy popup
+przeglądarki).
+
 ### Historia commitów Etapu 6:
 26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
 27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
@@ -552,6 +594,7 @@ osobne zapytanie (`limit=9999`) i zawsze eksportuje całą historię rezerwacji.
 29. `ETAP 6.4: Poprawki kalendarza, filtrowania udogodnień i usunięcie kont testowych z UI`
 30. `ETAP 6.5: Przycisk Wstecz, naprawa nawigacji BookingPage, usunięcie statusu PENDING, polska walidacja portfela`
 31. `ETAP 6.6: Paginacja, edycja pokoi, walidacja e-mail, wyczyść filtry, poprawki UX`
+32. `ETAP 6.7: Grupowanie pokoi po typie, auto-przydzielanie, auto-numeracja, przepływ dat w URL, walidacja gości`
 
 ---
 

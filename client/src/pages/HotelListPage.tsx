@@ -290,6 +290,7 @@ export default function HotelListPage() {
                     hotel={hotel}
                     checkIn={checkIn}
                     checkOut={checkOut}
+                    guests={guests}
                   />
                 ))}
               </div>

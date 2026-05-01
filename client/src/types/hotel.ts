@@ -33,6 +33,22 @@ export interface Room {
   }[];
 }
 
+export interface RoomGroup {
+  type: 'SINGLE' | 'DOUBLE' | 'TRIPLE' | 'APARTMENT';
+  totalCount: number;
+  availableCount: number;
+  hasAvailable: boolean;
+  pricePerNight: number;
+  capacity: number;
+  maxStay: number;
+  description: string;
+  reservations: {
+    checkIn: string;
+    checkOut: string;
+    status: string;
+  }[];
+}
+
 export interface HotelListItem {
   id: number;
   name: string;

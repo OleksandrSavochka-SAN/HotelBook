@@ -10,7 +10,7 @@ export class ReservationService {
     return `HB-${year}-${random}`;
   }
 
-  static async create(userId: number, data: { roomId: number; checkIn: string; checkOut: string }) {
+  static async create(userId: number, data: { hotelId: number; roomType: string; checkIn: string; checkOut: string }) {
     const checkInDate = new Date(data.checkIn);
     const checkOutDate = new Date(data.checkOut);
     const today = new Date();
@@ -27,37 +27,52 @@ export class ReservationService {
       throw { status: 400, message: 'Data check-out musi być późniejsza niż check-in' };
     }
 
+    // Walidacja typu pokoju
+    const validTypes = ['SINGLE', 'DOUBLE', 'TRIPLE', 'APARTMENT'];
+    if (!validTypes.includes(data.roomType)) {
+      throw { status: 400, message: 'Nieprawidłowy typ pokoju' };
+    }
+
     // Oblicz liczbę nocy
     const nights = Math.round((checkOutDate.getTime() - checkInDate.getTime()) / 86400000);
 
-    // Pobierz pokój
-    const room = await prisma.room.findUnique({
-      where: { id: data.roomId },
-      include: { hotel: true },
-    });
-    if (!room) {
-      throw { status: 404, message: 'Pokój nie znaleziony' };
+    // Pobierz hotel
+    const hotel = await prisma.hotel.findUnique({ where: { id: data.hotelId } });
+    if (!hotel) {
+      throw { status: 404, message: 'Hotel nie znaleziony' };
     }
-    if (room.hotel.status !== 'ACTIVE') {
+    if (hotel.status !== 'ACTIVE') {
       throw { status: 400, message: 'Hotel jest obecnie niedostępny' };
+    }
+
+    // Pobierz wszystkie pokoje danego typu w hotelu z ich rezerwacjami
+    const candidates = await prisma.room.findMany({
+      where: { hotelId: data.hotelId, type: data.roomType as any },
+      include: {
+        reservations: {
+          where: { status: { not: 'CANCELLED' } },
+          select: { checkIn: true, checkOut: true },
+        },
+      },
+      orderBy: { roomNumber: 'asc' },
+    });
+
+    if (candidates.length === 0) {
+      throw { status: 404, message: 'Hotel nie posiada pokoi wybranego typu' };
+    }
+
+    // Znajdź pierwszy wolny pokój
+    const room = candidates.find((r) =>
+      !r.reservations.some((res) => res.checkIn < checkOutDate && res.checkOut > checkInDate)
+    );
+
+    if (!room) {
+      throw { status: 409, message: 'Brak dostępnych pokoi wybranego typu w podanym terminie' };
     }
 
     // Sprawdź maxStay
     if (nights > room.maxStay) {
       throw { status: 400, message: `Maksymalny pobyt to ${room.maxStay} nocy` };
-    }
-
-    // Sprawdź dostępność
-    const conflict = await prisma.reservation.findFirst({
-      where: {
-        roomId: data.roomId,
-        status: { not: 'CANCELLED' },
-        checkIn: { lt: checkOutDate },
-        checkOut: { gt: checkInDate },
-      },
-    });
-    if (conflict) {
-      throw { status: 409, message: 'Pokój jest zajęty w wybranym terminie' };
     }
 
     // Oblicz cenę
@@ -82,7 +97,7 @@ export class ReservationService {
           status: 'CONFIRMED',
           reservationCode: ReservationService.generateCode(),
           userId,
-          roomId: data.roomId,
+          roomId: room.id,
         },
         include: {
           room: { include: { hotel: { include: { city: true } } } },

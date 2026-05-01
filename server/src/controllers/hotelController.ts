@@ -181,13 +181,12 @@ export class HotelController {
     }
   }
 
-  // GET /api/hotels/:id/rooms — pokoje hotelu z dostępnością
+  // GET /api/hotels/:id/rooms — pokoje hotelu zgrupowane po typie
   static async getRooms(req: Request, res: Response): Promise<void> {
     try {
       const { id } = req.params;
       const { checkIn, checkOut } = req.query;
 
-      // Sprawdź czy hotel istnieje
       const hotel = await prisma.hotel.findUnique({ where: { id: Number(id) } });
       if (!hotel) {
         res.status(404).json({ message: 'Hotel nie znaleziony' });
@@ -198,44 +197,52 @@ export class HotelController {
         where: { hotelId: Number(id) },
         include: {
           reservations: {
-            where: {
-              status: { not: 'CANCELLED' },
-            },
-            select: {
-              checkIn: true,
-              checkOut: true,
-              status: true,
-            },
+            where: { status: { not: 'CANCELLED' } },
+            select: { checkIn: true, checkOut: true, status: true },
           },
         },
+        orderBy: { roomNumber: 'asc' },
       });
 
-      // Oznacz dostępność jeśli podano daty
-      const result = rooms.map((room) => {
-        let isAvailable = true;
+      const checkInDate = checkIn ? new Date(checkIn as string) : null;
+      const checkOutDate = checkOut ? new Date(checkOut as string) : null;
 
-        if (checkIn && checkOut) {
-          const checkInDate = new Date(checkIn as string);
-          const checkOutDate = new Date(checkOut as string);
+      // Grupuj po typie w określonej kolejności
+      const typeOrder = ['SINGLE', 'DOUBLE', 'TRIPLE', 'APARTMENT'];
+      const groupMap = new Map<string, typeof rooms>();
+      for (const room of rooms) {
+        if (!groupMap.has(room.type)) groupMap.set(room.type, []);
+        groupMap.get(room.type)!.push(room);
+      }
 
-          const hasConflict = room.reservations.some(
-            (r) => r.checkIn < checkOutDate && r.checkOut > checkInDate
-          );
-          isAvailable = !hasConflict;
-        }
+      const result = typeOrder
+        .filter((type) => groupMap.has(type))
+        .map((type) => {
+          const groupRooms = groupMap.get(type)!;
+          const first = groupRooms[0];
 
-        return {
-          id: room.id,
-          type: room.type,
-          description: room.description,
-          pricePerNight: room.pricePerNight,
-          capacity: room.capacity,
-          maxStay: room.maxStay,
-          roomNumber: room.roomNumber,
-          isAvailable,
-          reservations: room.reservations,
-        };
-      });
+          const availableCount = groupRooms.filter((room) => {
+            if (!checkInDate || !checkOutDate) return true;
+            return !room.reservations.some(
+              (r) => r.checkIn < checkOutDate && r.checkOut > checkInDate
+            );
+          }).length;
+
+          // Płaska lista rezerwacji ze wszystkich pokoi grupy (dla kalendarza)
+          const allReservations = groupRooms.flatMap((room) => room.reservations);
+
+          return {
+            type: type as 'SINGLE' | 'DOUBLE' | 'TRIPLE' | 'APARTMENT',
+            totalCount: groupRooms.length,
+            availableCount,
+            hasAvailable: availableCount > 0,
+            pricePerNight: Math.min(...groupRooms.map((r) => r.pricePerNight)),
+            capacity: first.capacity,
+            maxStay: first.maxStay,
+            description: first.description,
+            reservations: allReservations,
+          };
+        });
 
       res.json(result);
     } catch (error) {

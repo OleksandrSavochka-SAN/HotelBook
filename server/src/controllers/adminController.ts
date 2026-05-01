@@ -362,14 +362,14 @@ export class AdminController {
     }
   }
 
-  // POST /api/admin/hotels/:id/rooms — dodaj pokój
+  // POST /api/admin/hotels/:id/rooms — dodaj pokój (auto-numeracja jeśli brak roomNumber)
   static async createRoom(req: Request, res: Response): Promise<void> {
     try {
       const { id } = req.params;
       const { type, description, pricePerNight, capacity, maxStay, roomNumber } = req.body;
 
-      if (!type || !description || !pricePerNight || !capacity || !roomNumber) {
-        res.status(400).json({ message: 'Wszystkie pola są wymagane' });
+      if (!type || !description || !pricePerNight || !capacity) {
+        res.status(400).json({ message: 'Pola type, description, pricePerNight i capacity są wymagane' });
         return;
       }
 
@@ -390,6 +390,22 @@ export class AdminController {
         return;
       }
 
+      // Auto-numeracja: SINGLE→1xx, DOUBLE→2xx, TRIPLE→3xx, APARTMENT→4xx
+      const TYPE_PREFIX: Record<string, number> = { SINGLE: 100, DOUBLE: 200, TRIPLE: 300, APARTMENT: 400 };
+      let assignedRoomNumber = roomNumber;
+      if (!assignedRoomNumber) {
+        const prefix = TYPE_PREFIX[type];
+        const existingRooms = await prisma.room.findMany({
+          where: { hotelId: Number(id), type },
+          select: { roomNumber: true },
+        });
+        const existingNums = existingRooms
+          .map((r) => parseInt(r.roomNumber, 10))
+          .filter((n) => !isNaN(n) && n >= prefix && n < prefix + 100);
+        const maxNum = existingNums.length > 0 ? Math.max(...existingNums) : prefix;
+        assignedRoomNumber = String(maxNum + 1);
+      }
+
       const room = await prisma.room.create({
         data: {
           type,
@@ -397,7 +413,7 @@ export class AdminController {
           pricePerNight,
           capacity,
           maxStay: maxStay || 14,
-          roomNumber,
+          roomNumber: assignedRoomNumber,
           hotelId: Number(id),
         },
       });

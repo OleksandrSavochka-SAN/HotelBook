@@ -18,13 +18,15 @@ interface Props {
   hotel: HotelListItem;
   checkIn?: string;
   checkOut?: string;
+  guests?: string;
 }
 
-export default function HotelCard({ hotel, checkIn, checkOut }: Props) {
-  // Budujemy link do strony hotelu, zachowując parametry dat
+export default function HotelCard({ hotel, checkIn, checkOut, guests }: Props) {
+  // Budujemy link do strony hotelu, zachowując parametry dat i gości
   const params = new URLSearchParams();
   if (checkIn) params.set('checkIn', checkIn);
   if (checkOut) params.set('checkOut', checkOut);
+  if (guests) params.set('guests', guests);
   const queryString = params.toString();
   const hotelLink = `/hotels/${hotel.id}${queryString ? `?${queryString}` : ''}`;
 

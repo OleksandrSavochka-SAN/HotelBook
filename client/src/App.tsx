@@ -26,7 +26,7 @@ function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/hotels" element={<HotelListPage />} />
           <Route path="/hotels/:id" element={<HotelDetailPage />} />
-          <Route path="/booking/:roomId" element={<ProtectedRoute><BookingPage /></ProtectedRoute>} />
+          <Route path="/booking" element={<ProtectedRoute><BookingPage /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/reservations" element={<ProtectedRoute><ReservationsPage /></ProtectedRoute>} />
           <Route path="/reservations/:id" element={<ProtectedRoute><ReservationDetailPage /></ProtectedRoute>} />

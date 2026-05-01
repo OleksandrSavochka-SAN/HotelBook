@@ -1,11 +1,11 @@
 import { useState, useMemo } from 'react';
-import type { Room } from '../types/hotel';
+import type { RoomGroup } from '../types/hotel';
 
 interface Props {
-  rooms: Room[];
+  roomGroups: RoomGroup[];
 }
 
-export default function AvailabilityCalendar({ rooms }: Props) {
+export default function AvailabilityCalendar({ roomGroups }: Props) {
   const [currentDate, setCurrentDate] = useState(new Date());
 
   const year = currentDate.getFullYear();
@@ -34,28 +34,31 @@ export default function AvailabilityCalendar({ rooms }: Props) {
     return result;
   }, [year, month]);
 
-  // Sprawdź czy data jest zajęta (którykolwiek pokój ma rezerwację)
+  // Sprawdź czy data jest zajęta na podstawie grup pokoi
   const getDateStatus = (date: Date): 'free' | 'partial' | 'full' | 'past' => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     if (date < today) return 'past';
 
+    const totalRooms = roomGroups.reduce((sum, g) => sum + g.totalCount, 0);
+    if (totalRooms === 0) return 'free';
+
+    // Policz zajęte pokoje: dla każdej grupy, ile jej rezerwacji pokrywa ten dzień
     let occupiedCount = 0;
-    for (const room of rooms) {
-      if (!room.reservations) continue;
-      for (const res of room.reservations) {
+    for (const group of roomGroups) {
+      // Każda rezerwacja odpowiada 1 pokojowi z grupy
+      for (const res of group.reservations) {
         const resCheckIn = new Date(res.checkIn);
         const resCheckOut = new Date(res.checkOut);
         if (date >= resCheckIn && date < resCheckOut) {
           occupiedCount++;
-          break; // ten pokój jest zajęty w ten dzień
         }
       }
     }
 
     if (occupiedCount === 0) return 'free';
-    if (occupiedCount < rooms.length) return 'partial';
+    if (occupiedCount < totalRooms) return 'partial';
     return 'full';
   };
 
