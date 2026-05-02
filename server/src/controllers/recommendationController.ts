@@ -9,6 +9,7 @@ export async function getTopRecommendations(req: Request, res: Response) {
     res.json({
       recommendations: result.hotels,
       personalized: result.personalized,
+      hasHistory: result.hasHistory,
     });
   } catch (error: any) {
     console.error('[recommendations] Error:', error.message);

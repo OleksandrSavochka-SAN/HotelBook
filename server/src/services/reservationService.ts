@@ -211,4 +211,51 @@ export class ReservationService {
 
     return updated;
   }
+
+  static async cancelByAdmin(reservationId: number) {
+    const reservation = await prisma.reservation.findUnique({
+      where: { id: reservationId },
+      include: {
+        user: true,
+        room: { include: { hotel: true } },
+      },
+    });
+
+    if (!reservation) {
+      throw { status: 404, message: 'Rezerwacja nie znaleziona' };
+    }
+    if (reservation.status === 'CANCELLED') {
+      throw { status: 400, message: 'Rezerwacja jest już anulowana' };
+    }
+    if (reservation.status === 'COMPLETED') {
+      throw { status: 400, message: 'Nie można anulować zakończonej rezerwacji' };
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const cancelled = await tx.reservation.update({
+        where: { id: reservationId },
+        data: { status: 'CANCELLED' },
+        include: {
+          room: { include: { hotel: true } },
+        },
+      });
+
+      await tx.user.update({
+        where: { id: reservation.userId },
+        data: { walletBalance: { increment: reservation.totalPrice } },
+      });
+
+      return cancelled;
+    });
+
+    sendReservationCancellation({
+      to: reservation.user.email,
+      reservationCode: reservation.reservationCode,
+      hotelName: reservation.room.hotel.name,
+      totalPrice: Number(reservation.totalPrice),
+      cancelledByAdmin: true,
+    }).catch(console.error);
+
+    return updated;
+  }
 }

@@ -67,11 +67,20 @@ export async function sendReservationCancellation(data: {
   reservationCode: string;
   hotelName: string;
   totalPrice: number;
+  cancelledByAdmin?: boolean;
 }): Promise<void> {
   if (!transporter) {
     console.warn('[Email] Transporter nie zainicjalizowany, pomijam wysyłkę');
     return;
   }
+
+  const bodyText = data.cancelledByAdmin
+    ? `Twoja rezerwacja nr <strong>${data.reservationCode}</strong> w hotelu <strong>${data.hotelName}</strong> została anulowana przez administratora serwisu. Środki w wysokości <strong>${data.totalPrice.toFixed(2)} PLN</strong> zostały zwrócone na Twój portfel.`
+    : `Rezerwacja nr <strong>${data.reservationCode}</strong> w hotelu <strong>${data.hotelName}</strong> została anulowana. Środki w wysokości <strong>${data.totalPrice.toFixed(2)} PLN</strong> zostały zwrócone na Twój portfel.`;
+
+  const subject = data.cancelledByAdmin
+    ? `Anulowanie rezerwacji ${data.reservationCode} — powiadomienie administratora`
+    : `Anulowanie rezerwacji ${data.reservationCode}`;
 
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -81,14 +90,14 @@ export async function sendReservationCancellation(data: {
         <p><strong>Hotel:</strong> ${data.hotelName}</p>
         <p><strong>Zwrot środków:</strong> ${data.totalPrice.toFixed(2)} PLN</p>
       </div>
-      <p style="color: #6b7280; margin-top: 16px;">Środki zostały zwrócone na Twój portfel.</p>
+      <p style="color: #6b7280; margin-top: 16px;">${bodyText}</p>
     </div>
   `;
 
   const info = await transporter.sendMail({
     from: '"HotelBook" <noreply@hotelbook.pl>',
     to: data.to,
-    subject: `Anulowanie rezerwacji ${data.reservationCode}`,
+    subject,
     html,
   });
 

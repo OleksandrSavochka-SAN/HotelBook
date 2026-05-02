@@ -4,6 +4,7 @@ import api from '../../services/api';
 import AdminLayout from '../../components/AdminLayout';
 import PolishDatePicker from '../../components/PolishDatePicker';
 import type { AdminReservation } from '../../types/admin';
+import { exportAdminReservationsExcel } from '../../services/exportService';
 
 interface City {
   id: number;
@@ -51,6 +52,8 @@ export default function AdminReservationsPage() {
   const [draft, setDraft] = useState<FilterState>(savedR?.draft ?? EMPTY_FILTERS);
   const [applied, setApplied] = useState<FilterState>(savedR?.applied ?? EMPTY_FILTERS);
   const [cities, setCities] = useState<City[]>([]);
+  const [cancelling, setCancelling] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     api.get<City[]>('/cities').then(r => setCities(r.data)).catch(() => {});
@@ -87,6 +90,54 @@ export default function AdminReservationsPage() {
     fetchData();
   }, [page, statusFilter, applied]);
 
+  async function handleCancel(id: number, code: string) {
+    if (!window.confirm(`Czy na pewno chcesz anulować rezerwację ${code}?\nŚrodki zostaną zwrócone na konto gościa.`)) return;
+    setCancelling(id);
+    try {
+      await api.patch(`/admin/reservations/${id}/cancel`);
+      const params: Record<string, string | number> = { page, limit: 15 };
+      if (statusFilter)        params.status       = statusFilter;
+      if (applied.guestSearch) params.guestSearch  = applied.guestSearch;
+      if (applied.hotelSearch) params.hotelSearch  = applied.hotelSearch;
+      if (applied.cityId)      params.cityId       = applied.cityId;
+      if (applied.roomType)    params.roomType     = applied.roomType;
+      if (applied.checkInFrom) params.checkInFrom  = applied.checkInFrom;
+      if (applied.checkInTo)   params.checkInTo    = applied.checkInTo;
+      if (applied.minPrice)    params.minPrice     = applied.minPrice;
+      if (applied.maxPrice)    params.maxPrice     = applied.maxPrice;
+      const response = await api.get('/admin/reservations', { params });
+      setReservations(response.data.reservations);
+      setTotalPages(response.data.pagination.totalPages);
+    } catch {
+      alert('Nie udało się anulować rezerwacji.');
+    } finally {
+      setCancelling(null);
+    }
+  }
+
+  const handleExportExcel = async () => {
+    setExporting(true);
+    try {
+      const params: Record<string, string | number> = { page: 1, limit: 9999 };
+      if (statusFilter)        params.status       = statusFilter;
+      if (applied.guestSearch) params.guestSearch  = applied.guestSearch;
+      if (applied.hotelSearch) params.hotelSearch  = applied.hotelSearch;
+      if (applied.cityId)      params.cityId       = applied.cityId;
+      if (applied.roomType)    params.roomType     = applied.roomType;
+      if (applied.checkInFrom) params.checkInFrom  = applied.checkInFrom;
+      if (applied.checkInTo)   params.checkInTo    = applied.checkInTo;
+      if (applied.minPrice)    params.minPrice     = applied.minPrice;
+      if (applied.maxPrice)    params.maxPrice     = applied.maxPrice;
+      const res = await api.get<{ reservations: AdminReservation[] }>('/admin/reservations', { params });
+      const date = new Date().toISOString().split('T')[0];
+      exportAdminReservationsExcel(res.data.reservations, `rezerwacje-${date}`);
+    } catch {
+      alert('Błąd eksportu danych.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   function applyFilters() {
     setApplied({ ...draft });
     setPage(1);
@@ -122,7 +173,16 @@ export default function AdminReservationsPage() {
         &larr; Wróć
       </button>
 
-      <h1 className="text-2xl font-bold text-gray-800 mb-4">Wszystkie rezerwacje</h1>
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-2xl font-bold text-gray-800">Wszystkie rezerwacje</h1>
+        <button
+          onClick={handleExportExcel}
+          disabled={exporting}
+          className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition disabled:opacity-50"
+        >
+          {exporting ? 'Eksportowanie…' : '📥 Eksportuj Excel'}
+        </button>
+      </div>
 
       {/* Panel filtrów */}
       <div className="bg-white rounded-lg shadow-sm p-4 mb-4">
@@ -268,12 +328,13 @@ export default function AdminReservationsPage() {
                   <th className="text-left px-4 py-3 font-medium text-gray-600">Daty</th>
                   <th className="text-left px-4 py-3 font-medium text-gray-600">Kwota</th>
                   <th className="text-left px-4 py-3 font-medium text-gray-600">Status</th>
+                  <th className="px-4 py-3 font-medium text-gray-600">Akcje</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {reservations.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-6 text-center text-gray-400">
+                    <td colSpan={8} className="px-4 py-6 text-center text-gray-400">
                       Brak rezerwacji spełniających kryteria wyszukiwania
                     </td>
                   </tr>
@@ -298,6 +359,17 @@ export default function AdminReservationsPage() {
                       {Number(r.totalPrice).toFixed(2)} PLN
                     </td>
                     <td className="px-4 py-3">{statusBadge(r.status)}</td>
+                    <td className="px-4 py-3">
+                      {r.status === 'CONFIRMED' && (
+                        <button
+                          onClick={() => handleCancel(r.id, r.reservationCode)}
+                          disabled={cancelling === r.id}
+                          className="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700 transition disabled:opacity-50"
+                        >
+                          {cancelling === r.id ? 'Anulowanie…' : 'Anuluj'}
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

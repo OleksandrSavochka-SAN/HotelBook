@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import AdminLayout from '../../components/AdminLayout';
+import { exportAdminHotelsExcel } from '../../services/exportService';
 
 interface AdminHotel {
   id: number;
@@ -40,6 +41,7 @@ export default function AdminHotelsPage() {
   const [hotels, setHotels] = useState<AdminHotel[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
   const saved = loadHotelsFilters();
   const [page, setPage] = useState<number>(saved?.page ?? 1);
   const [totalPages, setTotalPages] = useState(1);
@@ -93,6 +95,25 @@ export default function AdminHotelsPage() {
 
   const isFiltered = Object.values(applied).some(v => v !== '');
 
+  const handleExportExcel = async () => {
+    setExporting(true);
+    try {
+      const params: Record<string, string | number> = { page: 1, limit: 9999 };
+      if (applied.hotelName) params.hotelName = applied.hotelName;
+      if (applied.cityId)    params.cityId    = applied.cityId;
+      if (applied.stars)     params.stars     = applied.stars;
+      if (applied.roomType)  params.roomType  = applied.roomType;
+      if (applied.status)    params.status    = applied.status;
+      const res = await api.get<{ hotels: AdminHotel[] }>('/admin/hotels', { params });
+      const date = new Date().toISOString().split('T')[0];
+      exportAdminHotelsExcel(res.data.hotels, `hotele-${date}`);
+    } catch {
+      alert('Błąd eksportu danych.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const handleDelete = async (hotelId: number) => {
     try {
       await api.delete(`/admin/hotels/${hotelId}`);
@@ -126,12 +147,21 @@ export default function AdminHotelsPage() {
 
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Zarządzanie hotelami</h1>
-        <Link
-          to="/admin/hotels/new"
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
-        >
-          + Dodaj hotel
-        </Link>
+        <div className="flex gap-3">
+          <button
+            onClick={handleExportExcel}
+            disabled={exporting}
+            className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition disabled:opacity-50"
+          >
+            {exporting ? 'Eksportowanie…' : '📥 Eksportuj Excel'}
+          </button>
+          <Link
+            to="/admin/hotels/new"
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
+          >
+            + Dodaj hotel
+          </Link>
+        </div>
       </div>
 
       {/* Panel filtrów */}

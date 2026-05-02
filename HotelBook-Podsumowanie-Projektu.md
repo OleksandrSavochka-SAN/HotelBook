@@ -618,6 +618,48 @@ pętlę: Wstecz → szczegóły → Wstecz → lista → Wstecz → szczegóły.
 
 ---
 
+## ETAP 6.9: Anulowanie rezerwacji przez admina, eksport Excel, polskie nazwy pokoi, naprawa rekomendacji — ZAKOŃCZONY ✅
+
+### Co zostało zrobione:
+
+**Polskie nazwy typów pokoi w „Moje rezerwacje"** — ReservationsPage.tsx: dodano
+słownik ROOM_TYPE_PL (SINGLE→Jednoosobowy, DOUBLE→Dwuosobowy itd.). Widok listy
+rezerwacji użytkownika wyświetla teraz „Pokój 201 (Dwuosobowy)" zamiast „Pokój 201 (DOUBLE)".
+
+**Anulowanie rezerwacji przez administratora** — nowy endpoint
+`PATCH /api/admin/reservations/:id/cancel` (middleware requireAdmin). Nowa metoda
+`ReservationService.cancelByAdmin()` bez sprawdzania właściciela ani daty check-in —
+admin może anulować każdą rezerwację CONFIRMED. Transakcja Prisma: zmiana statusu
+na CANCELLED + zwrot środków na portfel gościa. Dedykowany e-mail do gościa z treścią
+„Twoja rezerwacja została anulowana przez administratora serwisu. Środki w wysokości
+X PLN zostały zwrócone na Twój portfel." W AdminReservationsPage dodano kolumnę „Akcje"
+z czerwonym przyciskiem „Anuluj" widocznym wyłącznie przy rezerwacjach CONFIRMED.
+
+**Sekcja rekomendacji — usunięcie score i nowe teksty** — usunięto badge „Score: X.XX"
+z kart rekomendacji na stronie głównej (wartość 0–1 była nieczytelna dla użytkownika).
+Backend zwraca teraz dodatkową flagę `hasHistory: boolean`. Trzy warianty tytułu
+i podpisu sekcji: niezalogowany → „🏆 Popularne hotele" / „Nasz wybór hoteli wartych uwagi";
+zalogowany bez historii → „🌟 Popularne wśród naszych gości" / „Im więcej rezerwujesz,
+tym lepiej dopasujemy propozycje do Ciebie"; zalogowany z historią → „⭐ Polecane hotele
+dla Ciebie" / „Rekomendacje dopasowane do Twoich preferencji" (bez zmian). Kolejność
+hoteli pozostaje niezmieniona — Clojure nadal sortuje malejąco po score.
+
+**Naprawa wyświetlania rekomendacji dla zalogowanych z historią** — błąd polegał na tym,
+że recommendationController.ts nie przekazywał pola `hasHistory` do frontendu (pomijał je
+w res.json). Frontend zawsze otrzymywał `undefined`, co traktował jako `false`. Naprawiono
+przez dodanie `hasHistory: result.hasHistory` do odpowiedzi kontrolera.
+
+**Eksport Excel dla administratora** — zainstalowano bibliotekę SheetJS (`xlsx`).
+Dwie nowe funkcje w exportService.ts: `exportAdminHotelsExcel` (kolumny: ID, Nazwa hotelu,
+Miasto, Gwiazdki, Liczba pokoi, Status) i `exportAdminReservationsExcel` (14 kolumn:
+kod rezerwacji, imię i nazwisko, e-mail gościa, hotel, miasto, typ pokoju po polsku,
+nr pokoju, check-in, check-out, liczba nocy, cena za noc, łączna kwota, status po polsku,
+data rezerwacji). Szerokości kolumn ustawiane automatycznie. Przyciski „📥 Eksportuj Excel"
+w AdminHotelsPage i AdminReservationsPage — eksportują WSZYSTKIE dane pasujące do
+aktywnych filtrów (limit 9999, nie tylko bieżącą stronę), pobierają plik `.xlsx`.
+
+---
+
 ### Historia commitów Etapu 6:
 26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
 27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
@@ -627,6 +669,7 @@ pętlę: Wstecz → szczegóły → Wstecz → lista → Wstecz → szczegóły.
 31. `ETAP 6.6: Paginacja, edycja pokoi, walidacja e-mail, wyczyść filtry, poprawki UX`
 32. `ETAP 6.7: Grupowanie pokoi po typie, auto-przydzielanie, auto-numeracja, przepływ dat w URL, walidacja gości`
 33. `ETAP 6.8: Persystencja filtrów admina, polskie typy pokoi, naprawa dat i nawigacji`
+34. `ETAP 6.9: Anulowanie rezerwacji przez admina, eksport Excel, polskie nazwy pokoi, naprawa rekomendacji`
 
 ---
 

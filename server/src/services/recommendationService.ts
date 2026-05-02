@@ -115,7 +115,8 @@ export async function getRecommendations(userId?: number, topN = 5) {
     };
   }).filter(Boolean);
 
-  // 7. Zwróć z flagą personalizacji
+  // 7. Zwróć z flagami personalizacji
   const personalized = !!userId;
-  return { hotels: formattedHotels, personalized };
+  const hasHistory = userReservations.length > 0;
+  return { hotels: formattedHotels, personalized, hasHistory };
 }

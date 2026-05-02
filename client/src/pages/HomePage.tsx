@@ -37,6 +37,7 @@ export default function HomePage() {
   // Rekomendacje
   const [recommendations, setRecommendations] = useState<RecommendedHotel[]>([]);
   const [personalized, setPersonalized] = useState(false);
+  const [hasHistory, setHasHistory] = useState(false);
   const [loadingRec, setLoadingRec] = useState(true);
 
   useEffect(() => {
@@ -46,12 +47,13 @@ export default function HomePage() {
   // Pobierz rekomendacje ponownie, gdy zmieni się status logowania
   useEffect(() => {
     api
-      .get<{ recommendations: RecommendedHotel[]; personalized: boolean }>(
+      .get<{ recommendations: RecommendedHotel[]; personalized: boolean; hasHistory: boolean }>(
         '/recommendations?limit=6'
       )
       .then((res) => {
         setRecommendations(res.data.recommendations || []);
         setPersonalized(res.data.personalized || false);
+        setHasHistory(res.data.hasHistory || false);
       })
       .catch(() => {
         setRecommendations([]);
@@ -166,12 +168,18 @@ export default function HomePage() {
         {/* ===== SEKCJA REKOMENDACJI ===== */}
         <section className="mt-20">
           <h2 className="text-3xl font-bold text-gray-800 mb-2">
-            {personalized ? '⭐ Polecane hotele dla Ciebie' : '🏆 Popularne hotele'}
+            {!personalized
+              ? '🏆 Popularne hotele'
+              : hasHistory
+                ? '⭐ Polecane hotele dla Ciebie'
+                : '🌟 Popularne wśród naszych gości'}
           </h2>
           <p className="text-gray-500 mb-8">
-            {personalized
-              ? 'Rekomendacje dopasowane do Twoich preferencji'
-              : 'Najwyżej oceniane hotele w naszej ofercie'}
+            {!personalized
+              ? 'Nasz wybór hoteli wartych uwagi'
+              : hasHistory
+                ? 'Rekomendacje dopasowane do Twoich preferencji'
+                : 'Im więcej rezerwujesz, tym lepiej dopasujemy propozycje do Ciebie'}
           </p>
 
           {loadingRec && <p className="text-gray-400">Ładowanie rekomendacji...</p>}
@@ -201,9 +209,7 @@ export default function HomePage() {
                       <span className="text-4xl">🏨</span>
                     </div>
                   )}
-                  <span className="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
-                    Score: {hotel.score.toFixed(2)}
-                  </span>
+
                 </div>
 
                 {/* Treść karty */}

@@ -9,6 +9,7 @@ router.use(requireAdmin);
 
 router.get('/stats', AdminController.getStats);
 router.get('/reservations', AdminController.getAllReservations);
+router.patch('/reservations/:id/cancel', AdminController.cancelReservation);
 router.get('/hotels', AdminController.getAllHotels);
 router.get('/amenities', AdminController.getAllAmenities);
 router.get('/hotels/:id', AdminController.getHotelById);

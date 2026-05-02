@@ -5,6 +5,13 @@ import api from '../services/api';
 import type { Reservation } from '../types/reservation';
 import { exportReservationsCSV } from '../services/exportService';
 
+const ROOM_TYPE_PL: Record<string, string> = {
+  SINGLE:    'Jednoosobowy',
+  DOUBLE:    'Dwuosobowy',
+  TRIPLE:    'Trzyosobowy',
+  APARTMENT: 'Apartament',
+};
+
 const statusLabels: Record<string, { text: string; color: string }> = {
   CONFIRMED: { text: 'Potwierdzona', color: 'bg-green-100 text-green-800' },
   COMPLETED: { text: 'Zakończona', color: 'bg-gray-100 text-gray-800' },
@@ -109,7 +116,7 @@ export default function ReservationsPage() {
                   <div>
                     <h3 className="font-semibold text-gray-800">{res.room.hotel.name}</h3>
                     <p className="text-sm text-gray-500">
-                      {res.room.hotel.city.name} &bull; Pokój {res.room.roomNumber} ({res.room.type})
+                      {res.room.hotel.city.name} &bull; Pokój {res.room.roomNumber} ({ROOM_TYPE_PL[res.room.type] ?? res.room.type})
                     </p>
                     <p className="text-sm text-gray-500 mt-1">
                       {formatDate(res.checkIn)} → {formatDate(res.checkOut)}

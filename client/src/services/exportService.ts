@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import Papa from 'papaparse';
+import * as XLSX from 'xlsx';
 
 // === Helper: zamiana polskich znaków na ASCII (jsPDF nie obsługuje Unicode) ===
 function removeDiacritics(text: string): string {
@@ -176,4 +177,123 @@ export function exportReservationsCSV(reservations: ReservationCSVRow[], filenam
   link.download = `${filename}.csv`;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// Excel \u2014 pomocnik szeroko\u015Bci kolumn
+// ============================================================
+function autoColWidths(data: (string | number)[][]): XLSX.ColInfo[] {
+  if (data.length === 0) return [];
+  return data[0].map((_, colIdx) => ({
+    wch: Math.max(...data.map((row) => String(row[colIdx] ?? '').length)) + 2,
+  }));
+}
+
+// ============================================================
+// Excel \u2014 eksport hoteli (panel admina)
+// ============================================================
+export interface AdminHotelExportRow {
+  id: number;
+  name: string;
+  city: { name: string };
+  stars: number;
+  rooms: { id: number }[];
+  status: string;
+}
+
+export function exportAdminHotelsExcel(hotels: AdminHotelExportRow[], filename = 'hotele'): void {
+  const statusPL: Record<string, string> = {
+    ACTIVE: 'Aktywny',
+    UNAVAILABLE: 'Niedost\u0119pny',
+  };
+
+  const headers = ['ID', 'Nazwa hotelu', 'Miasto', 'Gwiazdki', 'Liczba pokoi', 'Status'];
+  const rows = hotels.map((h) => [
+    h.id,
+    h.name,
+    h.city?.name ?? '',
+    h.stars,
+    h.rooms?.length ?? 0,
+    statusPL[h.status] ?? h.status,
+  ]);
+
+  const data = [headers, ...rows];
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = autoColWidths(data);
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Hotele');
+  XLSX.writeFile(wb, `${filename}.xlsx`);
+}
+
+// ============================================================
+// Excel \u2014 eksport rezerwacji (panel admina)
+// ============================================================
+export interface AdminReservationExportRow {
+  reservationCode: string;
+  checkIn: string;
+  checkOut: string;
+  totalPrice: number;
+  status: string;
+  createdAt: string;
+  user: { firstName: string; lastName: string; email: string };
+  room: {
+    type: string;
+    roomNumber: string | number;
+    pricePerNight: number;
+    hotel: { name: string; city: { name: string } };
+  };
+}
+
+export function exportAdminReservationsExcel(
+  reservations: AdminReservationExportRow[],
+  filename = 'rezerwacje',
+): void {
+  const statusPL: Record<string, string> = {
+    CONFIRMED: 'Potwierdzona',
+    COMPLETED: 'Zako\u0144czona',
+    CANCELLED: 'Anulowana',
+  };
+  const roomTypePL: Record<string, string> = {
+    SINGLE: 'Jednoosobowy',
+    DOUBLE: 'Dwuosobowy',
+    TRIPLE: 'Trzyosobowy',
+    APARTMENT: 'Apartament',
+  };
+
+  const fmt = (d: string) => new Date(d).toLocaleDateString('pl-PL');
+  const nights = (ci: string, co: string) =>
+    Math.round((new Date(co).getTime() - new Date(ci).getTime()) / 86400000);
+
+  const headers = [
+    'Kod rezerwacji', 'Imi\u0119 i nazwisko', 'E-mail go\u015Bcia',
+    'Nazwa hotelu', 'Miasto', 'Typ pokoju', 'Nr pokoju',
+    'Check-in', 'Check-out', 'Liczba nocy',
+    'Cena za noc (PLN)', '\u0141\u0105czna kwota (PLN)', 'Status', 'Data rezerwacji',
+  ];
+
+  const rows = reservations.map((r) => [
+    r.reservationCode,
+    `${r.user.firstName} ${r.user.lastName}`,
+    r.user.email,
+    r.room.hotel.name,
+    r.room.hotel.city.name,
+    roomTypePL[r.room.type] ?? r.room.type,
+    r.room.roomNumber,
+    fmt(r.checkIn),
+    fmt(r.checkOut),
+    nights(r.checkIn, r.checkOut),
+    Number(r.room.pricePerNight).toFixed(2),
+    Number(r.totalPrice).toFixed(2),
+    statusPL[r.status] ?? r.status,
+    fmt(r.createdAt),
+  ]);
+
+  const data = [headers, ...rows];
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = autoColWidths(data);
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Rezerwacje');
+  XLSX.writeFile(wb, `${filename}.xlsx`);
 }

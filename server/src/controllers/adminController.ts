@@ -3,6 +3,7 @@ import prisma from '../utils/prisma';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { ReservationService } from '../services/reservationService';
 
 // Sanityzacja nazwy do użycia jako nazwa folderu — spacje → myślniki, znaki niedozwolone usunięte
 function toFolderName(name: string): string {
@@ -855,6 +856,22 @@ export class AdminController {
     } catch (error) {
       console.error('Błąd pobierania rezerwacji admina:', error);
       res.status(500).json({ message: 'Błąd serwera' });
+    }
+  }
+
+  static async cancelReservation(req: Request, res: Response): Promise<void> {
+    try {
+      const id = parseInt(req.params.id as string);
+      if (isNaN(id)) {
+        res.status(400).json({ message: 'Nieprawidłowe ID rezerwacji' });
+        return;
+      }
+      await ReservationService.cancelByAdmin(id);
+      res.json({ message: 'Rezerwacja została anulowana' });
+    } catch (error: any) {
+      const status = error.status || 500;
+      const message = error.message || 'Błąd serwera';
+      res.status(status).json({ message });
     }
   }
 }
