@@ -9,7 +9,7 @@ const ROOM_TYPE_PL: Record<string, string> = {
   SINGLE:    'Jednoosobowy',
   DOUBLE:    'Dwuosobowy',
   TRIPLE:    'Trzyosobowy',
-  APARTMENT: 'Apartament',
+  APARTMENT: 'Czteroosobowy',
 };
 
 const statusLabels: Record<string, { text: string; color: string }> = {

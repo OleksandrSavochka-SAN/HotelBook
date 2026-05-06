@@ -218,7 +218,7 @@ export default function AdminHotelsPage() {
               <option value="SINGLE">Jednoosobowy</option>
               <option value="DOUBLE">Dwuosobowy</option>
               <option value="TRIPLE">Trzyosobowy</option>
-              <option value="APARTMENT">Apartament</option>
+              <option value="APARTMENT">Czteroosobowy</option>
             </select>
           </div>
 

@@ -31,7 +31,7 @@ const ROOM_TYPE_PL: Record<string, string> = {
   SINGLE:    'Jednoosobowy',
   DOUBLE:    'Dwuosobowy',
   TRIPLE:    'Trzyosobowy',
-  APARTMENT: 'Apartament',
+  APARTMENT: 'Czteroosobowy',
 };
 
 function loadReservationsFilters() {
@@ -233,7 +233,7 @@ export default function AdminReservationsPage() {
               <option value="SINGLE">Jednoosobowy</option>
               <option value="DOUBLE">Dwuosobowy</option>
               <option value="TRIPLE">Trzyosobowy</option>
-              <option value="APARTMENT">Apartament</option>
+              <option value="APARTMENT">Czteroosobowy</option>
             </select>
           </div>
         </div>

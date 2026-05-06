@@ -85,7 +85,7 @@ export function generateVoucherPDF(data: VoucherData): void {
   const roomTypeLabel =
     data.roomType === 'SINGLE' ? 'Jednoosobowy' :
     data.roomType === 'DOUBLE' ? 'Dwuosobowy' :
-    data.roomType === 'TRIPLE' ? 'Trzyosobowy' : 'Apartament';
+    data.roomType === 'TRIPLE' ? 'Trzyosobowy' : 'Czteroosobowy';
   addLine('Pokoj', `${roomTypeLabel} #${data.roomNumber}`);
 
   y += 5;
@@ -151,7 +151,7 @@ export function exportReservationsCSV(reservations: ReservationCSVRow[], filenam
     SINGLE: 'Jednoosobowy',
     DOUBLE: 'Dwuosobowy',
     TRIPLE: 'Trzyosobowy',
-    APARTMENT: 'Apartament',
+    APARTMENT: 'Czteroosobowy',
   };
 
   const data = reservations.map((r) => ({
@@ -258,7 +258,7 @@ export function exportAdminReservationsExcel(
     SINGLE: 'Jednoosobowy',
     DOUBLE: 'Dwuosobowy',
     TRIPLE: 'Trzyosobowy',
-    APARTMENT: 'Apartament',
+    APARTMENT: 'Czteroosobowy',
   };
 
   const fmt = (d: string) => new Date(d).toLocaleDateString('pl-PL');

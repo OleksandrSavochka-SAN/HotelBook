@@ -152,7 +152,7 @@ export default function ReservationDetailPage() {
             <p className="text-gray-700">
               {reservation.room.type === 'SINGLE' ? 'Jednoosobowy' :
                reservation.room.type === 'DOUBLE' ? 'Dwuosobowy' :
-               reservation.room.type === 'TRIPLE' ? 'Trzyosobowy' : 'Apartament'}
+               reservation.room.type === 'TRIPLE' ? 'Trzyosobowy' : 'Czteroosobowy'}
               {' '}&bull; Nr {reservation.room.roomNumber}
             </p>
             <p className="text-sm text-gray-500">{reservation.room.description}</p>

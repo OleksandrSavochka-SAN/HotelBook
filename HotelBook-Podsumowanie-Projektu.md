@@ -660,6 +660,30 @@ aktywnych filtrów (limit 9999, nie tylko bieżącą stronę), pobierają plik `
 
 ---
 
+## ETAP 6.10: Zmiana nazwy wyświetlanej pokoju — „Apartament" → „Czteroosobowy" — ZAKOŃCZONY ✅
+
+### Co zostało zrobione:
+
+**Zmiana etykiety UI typu pokoju APARTMENT** — we wszystkich słownikach tłumaczeń
+polskich na frontendzie (`ROOM_TYPE_PL`, `roomTypeLabels`, `roomTypeLabel`) oraz
+w wyrażeniach ternary zmieniono nazwę wyświetlaną z „Apartament" na „Czteroosobowy".
+
+Zmiany objęły 11 miejsc w 7 plikach:
+- `BookingPage.tsx` — etykieta w procesie rezerwacji
+- `HotelDetailPage.tsx` — etykieta grupy pokoi (jako „Pokój czteroosobowy")
+- `ReservationsPage.tsx` — lista rezerwacji użytkownika
+- `ReservationDetailPage.tsx` — szczegóły rezerwacji
+- `AdminHotelFormPage.tsx` — formularz pokoi w panelu admina
+- `AdminHotelsPage.tsx` — filtr typu pokoju (opcja select)
+- `AdminReservationsPage.tsx` — słownik ROOM_TYPE_PL i filtr typu (opcja select)
+- `exportService.ts` — PDF voucher, eksport CSV, eksport Excel admina
+
+Techniczny identyfikator `APARTMENT` w typach TypeScript, walidacjach backendu,
+wartościach bazy danych i schemacie Prisma pozostaje bez zmian.
+Opisy pokoi w `seed.ts` (np. „Apartament Królewski") nie są zmieniane — do aktualizacji ręcznej.
+
+---
+
 ### Historia commitów Etapu 6:
 26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
 27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
@@ -670,6 +694,7 @@ aktywnych filtrów (limit 9999, nie tylko bieżącą stronę), pobierają plik `
 32. `ETAP 6.7: Grupowanie pokoi po typie, auto-przydzielanie, auto-numeracja, przepływ dat w URL, walidacja gości`
 33. `ETAP 6.8: Persystencja filtrów admina, polskie typy pokoi, naprawa dat i nawigacji`
 34. `ETAP 6.9: Anulowanie rezerwacji przez admina, eksport Excel, polskie nazwy pokoi, naprawa rekomendacji`
+35. `ETAP 6.10: Zmiana etykiety pokoju — Apartament → Czteroosobowy`
 
 ---
 

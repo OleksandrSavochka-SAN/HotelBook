@@ -17,7 +17,7 @@ const roomTypeLabels: Record<string, string> = {
   SINGLE: 'Pokój jednoosobowy',
   DOUBLE: 'Pokój dwuosobowy',
   TRIPLE: 'Pokój trzyosobowy',
-  APARTMENT: 'Apartament',
+  APARTMENT: 'Pokój czteroosobowy',
 };
 
 const formatDate = (iso: string) => {
