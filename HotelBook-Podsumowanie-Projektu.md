@@ -684,6 +684,20 @@ Opisy pokoi w `seed.ts` (np. „Apartament Królewski") nie są zmieniane — do
 
 ---
 
+## ETAP 6.11: Zdjęcia hoteli, opisy i ceny pokoi — ZAKOŃCZONY ✅
+
+### Co zostało zrobione:
+
+**Zdjęcia hoteli** — dodano zdjęcia do hoteli w panelu administracyjnym.
+Zdjęcia zapisywane w strukturze hierarchicznej `/images/hotels/{Miasto}/{NazwaHotelu}/`.
+
+**Poprawione opisy hoteli** — zaktualizowano opisy hoteli w panelu administracyjnym.
+
+**Poprawione opisy i ceny pokoi** — zaktualizowano opisy pokoi oraz ceny za noc
+dla poszczególnych typów pokoi.
+
+---
+
 ### Historia commitów Etapu 6:
 26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
 27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
@@ -695,6 +709,7 @@ Opisy pokoi w `seed.ts` (np. „Apartament Królewski") nie są zmieniane — do
 33. `ETAP 6.8: Persystencja filtrów admina, polskie typy pokoi, naprawa dat i nawigacji`
 34. `ETAP 6.9: Anulowanie rezerwacji przez admina, eksport Excel, polskie nazwy pokoi, naprawa rekomendacji`
 35. `ETAP 6.10: Zmiana etykiety pokoju — Apartament → Czteroosobowy`
+36. `ETAP 6.11: Zdjęcia hoteli, poprawki opisów hoteli i pokoi oraz cen`
 
 ---
 
