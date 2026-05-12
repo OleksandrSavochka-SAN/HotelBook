@@ -15,6 +15,7 @@ import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminHotelsPage from './pages/admin/AdminHotelsPage';
 import AdminHotelFormPage from './pages/admin/AdminHotelFormPage';
 import AdminReservationsPage from './pages/admin/AdminReservationsPage';
+import GithubCallbackPage from './pages/GithubCallbackPage';
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/github-callback" element={<GithubCallbackPage />} />
           <Route path="/hotels" element={<HotelListPage />} />
           <Route path="/hotels/:id" element={<HotelDetailPage />} />
           <Route path="/booking" element={<ProtectedRoute><BookingPage /></ProtectedRoute>} />

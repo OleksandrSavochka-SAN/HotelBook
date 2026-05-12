@@ -1,3 +1,4 @@
+import axios from 'axios';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import prisma from '../utils/prisma';
@@ -71,6 +72,10 @@ export class AuthService {
       throw { status: 401, message: 'Nieprawidłowy e-mail lub hasło' };
     }
 
+    if (!user.password) {
+      throw { status: 400, message: 'To konto używa logowania przez GitHub.' };
+    }
+
     // Sprawdzenie hasła
     const isPasswordValid = await bcrypt.compare(data.password, user.password);
 
@@ -114,6 +119,57 @@ export class AuthService {
     }
 
     return user;
+  }
+
+  static async loginWithGithub(code: string) {
+    const tokenRes = await axios.post(
+      'https://github.com/login/oauth/access_token',
+      {
+        client_id: process.env.GITHUB_CLIENT_ID,
+        client_secret: process.env.GITHUB_CLIENT_SECRET,
+        code,
+      },
+      { headers: { Accept: 'application/json' } }
+    );
+
+    const accessToken = tokenRes.data.access_token;
+    if (!accessToken) {
+      throw { status: 400, message: 'Nie udało się uzyskać tokena GitHub.' };
+    }
+
+    const userRes = await axios.get('https://api.github.com/user', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+
+    const githubId = String(userRes.data.id);
+
+    let user = await prisma.user.findFirst({ where: { githubId } });
+
+    if (!user) {
+      user = await prisma.user.create({
+        data: {
+          email: `user${githubId}@hotelbook.pl`,
+          firstName: 'New',
+          lastName: 'User',
+          password: null,
+          githubId,
+        },
+      });
+    }
+
+    const token = AuthService.generateToken(user);
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        walletBalance: user.walletBalance,
+      },
+      token,
+    };
   }
 
   private static generateToken(user: { id: number; email: string; role: string }): string {

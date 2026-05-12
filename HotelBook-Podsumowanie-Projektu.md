@@ -698,6 +698,33 @@ dla poszczególnych typów pokoi.
 
 ---
 
+## ETAP 6.12: Logowanie przez GitHub OAuth — ZAKOŃCZONY ✅
+
+### Co zostało zrobione:
+
+Dodano logowanie przez GitHub OAuth 2.0 jako realizację wymagania
+„logowanie przez konto uczelniane". System nie przechowuje żadnych
+prawdziwych danych z GitHub — jedynym pobranym elementem jest
+`githubId` (unikalny numer konta). Konto tworzone automatycznie
+z fikcyjnym e-mailem `user{githubId}@hotelbook.pl`.
+
+**Zmiany w schemacie bazy danych** — pole `password` zmienione na
+nullable (konta GitHub nie mają hasła), dodano pole `githubId`.
+Migracja: `20260512134920_add_github_oauth`.
+
+**Backend** — nowy router `authGithub.ts` z dwoma endpointami:
+`GET /api/auth/github` (przekierowanie na GitHub) i
+`GET /api/auth/github/callback` (wymiana code na token, tworzenie/wyszukiwanie
+użytkownika, przekierowanie z JWT). Nowa metoda `loginWithGithub()` w
+`authService.ts` oraz guard chroniący konta GitHub przed logowaniem
+przez formularz hasłem.
+
+**Frontend** — przycisk „Zaloguj się przez GitHub" na stronie logowania,
+nowa strona `GithubCallbackPage.tsx` odbierająca token z URL i logująca
+użytkownika, nowa trasa `/github-callback` w `App.tsx`.
+
+---
+
 ### Historia commitów Etapu 6:
 26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
 27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
@@ -710,6 +737,7 @@ dla poszczególnych typów pokoi.
 34. `ETAP 6.9: Anulowanie rezerwacji przez admina, eksport Excel, polskie nazwy pokoi, naprawa rekomendacji`
 35. `ETAP 6.10: Zmiana etykiety pokoju — Apartament → Czteroosobowy`
 36. `ETAP 6.11: Zdjęcia hoteli, poprawki opisów hoteli i pokoi oraz cen`
+37. `ETAP 6.12: Logowanie przez GitHub OAuth`
 
 ---
 

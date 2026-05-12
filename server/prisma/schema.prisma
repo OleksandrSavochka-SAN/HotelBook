@@ -14,7 +14,7 @@ datasource db {
 model User {
   id            Int       @id @default(autoincrement())
   email         String    @unique @db.NVarChar(255)
-  password      String    @db.NVarChar(255)
+  password      String?   @db.NVarChar(255)
   firstName     String    @db.NVarChar(100)
   lastName      String    @db.NVarChar(100)
   role          String    @default("GUEST") @db.NVarChar(20)
@@ -22,6 +22,7 @@ model User {
   isVerified    Boolean   @default(false)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  githubId      String?   @db.NVarChar(50)
 
   reservations  Reservation[]
 

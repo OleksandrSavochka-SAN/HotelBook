@@ -11,6 +11,7 @@ import adminRoutes from './routes/admin';
 import userRoutes from './routes/user';
 import recommendationRoutes from './routes/recommendations';
 import amenityRoutes from './routes/amenities';
+import authGithubRouter from './routes/authGithub';
 
 dotenv.config();
 
@@ -24,6 +25,7 @@ app.use(express.json());
 app.use('/images', express.static(path.join(__dirname, '../public/images')));
 
 // Routes
+app.use('/api/auth/github', authGithubRouter);
 app.use('/api/auth', authRoutes);
 app.use('/api/cities', cityRoutes);
 app.use('/api/hotels', hotelRoutes);
