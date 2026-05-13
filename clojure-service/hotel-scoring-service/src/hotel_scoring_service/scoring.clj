@@ -35,6 +35,7 @@
 
 ;; --- 4. Popularność (liczba rezerwacji, znormalizowana)
 (defn score-by-popularity
+  "Normalizuje liczbę rezerwacji do zakresu 0.0–1.0 względem hotelu z max rezerwacjami."
   [{:keys [reservations-count]} max-reservations]
   (if (zero? max-reservations)
     0.0
@@ -91,6 +92,7 @@
 
 ;; --- REKURENCJA OGONOWA: sortowanie przez wstawianie --
 (defn- insert-sorted
+  "Wstawia hotel we właściwe miejsce posortowanej listy (krok sortowania przez wstawianie)."
   [sorted-list h]
   (loop [acc [] remaining sorted-list]
     (cond

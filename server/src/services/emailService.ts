@@ -1,7 +1,9 @@
+// Serwis e-mail (nodemailer + Ethereal) — wysyłanie potwierdzeń i przypomnień o rezerwacjach.
 import nodemailer from 'nodemailer';
 
 let transporter: nodemailer.Transporter | null = null;
 
+// Inicjalizuje transporter nodemailer z testowym kontem Ethereal.
 export async function initEmailService(): Promise<void> {
   try {
     const testAccount = await nodemailer.createTestAccount();
@@ -23,6 +25,7 @@ export async function initEmailService(): Promise<void> {
   }
 }
 
+// Wysyła e-mail z potwierdzeniem nowej rezerwacji.
 export async function sendReservationConfirmation(data: {
   to: string;
   reservationCode: string;
@@ -62,6 +65,7 @@ export async function sendReservationConfirmation(data: {
   console.log(`[Email] Potwierdzenie wysłane: ${nodemailer.getTestMessageUrl(info)}`);
 }
 
+// Wysyła e-mail o anulowaniu rezerwacji (przez gościa lub przez administratora).
 export async function sendReservationCancellation(data: {
   to: string;
   reservationCode: string;
@@ -104,6 +108,7 @@ export async function sendReservationCancellation(data: {
   console.log(`[Email] Anulowanie wysłane: ${nodemailer.getTestMessageUrl(info)}`);
 }
 
+// Wysyła przypomnienie o zbliżającym się check-inie (24h przed datą).
 export async function sendCheckInReminder(data: {
   to: string;
   reservationCode: string;

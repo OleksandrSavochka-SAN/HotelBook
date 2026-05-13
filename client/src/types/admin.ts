@@ -1,3 +1,4 @@
+// Typy panelu admina: AdminStats (statystyki dashboardu) i AdminReservation.
 export interface AdminStats {
   totalReservations: number;
   totalRevenue: number;

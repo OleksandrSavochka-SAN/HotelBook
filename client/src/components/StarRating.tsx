@@ -1,3 +1,4 @@
+// Wyświetla ocenę hotelu jako gwiazdki (★/☆) w rozmiarze sm/md/lg.
 interface Props {
   stars: number;
   size?: 'sm' | 'md' | 'lg';

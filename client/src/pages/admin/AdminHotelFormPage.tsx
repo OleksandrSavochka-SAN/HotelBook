@@ -1,3 +1,4 @@
+// Formularz dodawania i edycji hotelu — dane podstawowe, udogodnienia, pokoje i zdjęcia.
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../services/api';

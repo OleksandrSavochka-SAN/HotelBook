@@ -1,3 +1,4 @@
+// Typy autentykacji: User, LoginRequest, RegisterRequest, AuthResponse.
 export interface User {
   id: number;
   email: string;

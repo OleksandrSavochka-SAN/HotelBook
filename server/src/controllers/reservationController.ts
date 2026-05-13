@@ -1,3 +1,4 @@
+// Kontroler rezerwacji — tworzenie, przeglądanie i anulowanie rezerwacji użytkownika.
 import { Request, Response } from 'express';
 import { ReservationService } from '../services/reservationService';
 

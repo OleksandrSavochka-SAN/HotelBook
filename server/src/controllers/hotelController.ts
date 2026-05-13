@@ -1,3 +1,4 @@
+// Kontroler hoteli — lista z filtrami i paginacją, szczegóły hotelu i pokoje pogrupowane po typie.
 import { Request, Response } from 'express';
 import prisma from '../utils/prisma';
 

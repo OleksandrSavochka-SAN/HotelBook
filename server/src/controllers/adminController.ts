@@ -1,3 +1,4 @@
+// Kontroler administratora — CRUD hoteli, pokoi i zdjęć, zarządzanie rezerwacjami i statystyki dashboardu.
 import { Request, Response } from 'express';
 import prisma from '../utils/prisma';
 import multer from 'multer';

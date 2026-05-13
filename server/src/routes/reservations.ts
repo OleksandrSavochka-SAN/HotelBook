@@ -1,3 +1,4 @@
+// Trasy rezerwacji — tworzenie, lista, szczegóły i anulowanie (/api/reservations, wymaga JWT).
 import { Router } from 'express';
 import { ReservationController } from '../controllers/reservationController';
 import { authenticate } from '../middleware/auth';

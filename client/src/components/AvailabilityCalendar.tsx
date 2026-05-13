@@ -1,3 +1,4 @@
+// Kalendarz dostępności pokoi — widok miesięczny z kolorowym oznaczeniem wolnych/zajętych dni.
 import { useState, useMemo } from 'react';
 import type { RoomGroup } from '../types/hotel';
 

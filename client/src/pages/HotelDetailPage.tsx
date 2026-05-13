@@ -1,3 +1,4 @@
+// Strona szczegółów hotelu — galeria z lightboxem, opis, picker dat, grupy pokoi i kalendarz dostępności.
 import { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';

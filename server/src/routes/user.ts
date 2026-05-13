@@ -1,3 +1,4 @@
+// Trasy użytkownika — doładowanie portfela, edycja profilu i zmiana hasła (/api/user, wymaga JWT).
 import { Router } from 'express';
 import { UserController } from '../controllers/userController';
 import { authenticate } from '../middleware/auth';

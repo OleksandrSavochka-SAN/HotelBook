@@ -1,3 +1,4 @@
+// Zarządzanie rezerwacjami — filtry zaawansowane, tabela, anulowanie i eksport Excel.
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';

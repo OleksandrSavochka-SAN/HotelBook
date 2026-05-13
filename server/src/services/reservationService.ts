@@ -1,9 +1,11 @@
+// Serwis rezerwacji — tworzenie (transakcja + portfel), anulowanie i powiadomienia e-mail.
 import prisma from '../utils/prisma';
 import crypto from 'crypto';
 import { sendReservationConfirmation, sendReservationCancellation } from './emailService';
 
 export class ReservationService {
 
+  // Generuje unikalny kod rezerwacji w formacie HB-YYYY-XXXXXX.
   static generateCode(): string {
     const year = new Date().getFullYear();
     const random = crypto.randomBytes(3).toString('hex').toUpperCase();
@@ -127,6 +129,7 @@ export class ReservationService {
     return reservation;
   }
 
+  // Zwraca stronicowaną listę rezerwacji użytkownika.
   static async getByUserId(userId: number, skip = 0, take = 10) {
     return prisma.reservation.findMany({
       where: { userId },
@@ -139,10 +142,12 @@ export class ReservationService {
     });
   }
 
+  // Zlicza łączną liczbę rezerwacji użytkownika (potrzebne do paginacji).
   static async countByUserId(userId: number) {
     return prisma.reservation.count({ where: { userId } });
   }
 
+  // Pobiera rezerwację po ID — sprawdza, czy należy do bieżącego użytkownika.
   static async getById(id: number, userId: number) {
     const reservation = await prisma.reservation.findUnique({
       where: { id },
@@ -212,6 +217,7 @@ export class ReservationService {
     return updated;
   }
 
+  // Anuluje rezerwację przez administratora i zwraca środki na portfel użytkownika.
   static async cancelByAdmin(reservationId: number) {
     const reservation = await prisma.reservation.findUnique({
       where: { id: reservationId },

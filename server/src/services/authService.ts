@@ -1,3 +1,4 @@
+// Serwis autentykacji — logika rejestracji, logowania, profilu i OAuth GitHub.
 import axios from 'axios';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -9,6 +10,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret';
 
 export class AuthService {
 
+  // Waliduje dane, sprawdza unikalność e-maila, haszuje hasło i tworzy konto.
   static async register(data: RegisterRequest) {
     // Walidacja
     if (!data.email || !data.firstName || !data.lastName || !data.password) {
@@ -57,6 +59,7 @@ export class AuthService {
     };
   }
 
+  // Weryfikuje e-mail i hasło (blokuje konta GitHub), zwraca token JWT.
   static async login(data: LoginRequest) {
     // Walidacja
     if (!data.email || !data.password) {
@@ -99,6 +102,7 @@ export class AuthService {
     };
   }
 
+  // Pobiera dane profilu użytkownika z bazy danych.
   static async getProfile(userId: number) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -121,6 +125,7 @@ export class AuthService {
     return user;
   }
 
+  // Wymienia kod OAuth GitHub na token, tworzy konto jeśli użytkownik loguje się po raz pierwszy.
   static async loginWithGithub(code: string) {
     const tokenRes = await axios.post(
       'https://github.com/login/oauth/access_token',
@@ -172,6 +177,7 @@ export class AuthService {
     };
   }
 
+  // Generuje podpisany token JWT zawierający userId, e-mail i rolę.
   private static generateToken(user: { id: number; email: string; role: string }): string {
     const payload: JwtPayload = {
       userId: user.id,

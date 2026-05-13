@@ -1,3 +1,4 @@
+// Kontroler użytkownika — zarządzanie portfelem, danymi osobowymi i hasłem.
 import { Request, Response } from 'express';
 import prisma from '../utils/prisma';
 import bcrypt from 'bcryptjs';
@@ -103,6 +104,12 @@ export class UserController {
 
       if (!user) {
         res.status(404).json({ message: 'Użytkownik nie znaleziony' });
+        return;
+      }
+
+      // Konta GitHub nie mają hasła — zmiana hasła niedostępna.
+      if (!user.password) {
+        res.status(400).json({ message: 'Konta zalogowane przez GitHub nie obsługują zmiany hasła' });
         return;
       }
 

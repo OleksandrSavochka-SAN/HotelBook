@@ -1,6 +1,8 @@
+// Kontroler rekomendacji — zwraca top-N hoteli z silnika scoringowego Clojure.
 import { Request, Response } from 'express';
 import { getRecommendations } from '../services/recommendationService';
 
+// GET /api/recommendations — pobiera spersonalizowane rekomendacje hoteli.
 export async function getTopRecommendations(req: Request, res: Response) {
   try {
     const userId = (req as any).user?.userId;

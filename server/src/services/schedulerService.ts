@@ -1,7 +1,9 @@
+// Scheduler zadań (node-cron) — co godzinę zamyka wygasłe rezerwacje i wysyła przypomnienia check-in.
 import cron from 'node-cron';
 import prisma from '../utils/prisma';
 import { sendCheckInReminder } from './emailService';
 
+// Oznacza jako COMPLETED wszystkie rezerwacje CONFIRMED, których data check-out już minęła.
 async function completeExpiredReservations(): Promise<void> {
   const now = new Date();
   const result = await prisma.reservation.updateMany({
@@ -16,6 +18,7 @@ async function completeExpiredReservations(): Promise<void> {
   }
 }
 
+// Uruchamia oba cronjobsy i wywołuje completeExpiredReservations natychmiast przy starcie serwera.
 export function startScheduler(): void {
   // Natychmiastowe wywołanie przy starcie — naprawa istniejących przeterminowanych rezerwacji
   completeExpiredReservations().catch(console.error);

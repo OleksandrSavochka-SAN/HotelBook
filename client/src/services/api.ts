@@ -1,3 +1,4 @@
+// Instancja Axios z bazowym URL /api, automatycznym tokenem JWT i obsługą wygaśnięcia sesji (401).
 import axios from 'axios';
 
 const api = axios.create({

@@ -725,6 +725,24 @@ użytkownika, nowa trasa `/github-callback` w `App.tsx`.
 
 ---
 
+## ETAP 6.13: Dokumentacja i komentarze — ZAKOŃCZONY ✅
+
+### Co zostało zrobione:
+
+**Komentarze w kodzie** — dodano krótkie komentarze (1–2 zdania) do wszystkich
+plików w trzech częściach projektu:
+- `client/src/` — 26 plików: nagłówki plików + komentarze przy metodach (naprawa
+  błędów TS7006, ESLint `exhaustive-deps` i `no-useless-escape` przy okazji)
+- `clojure-service/hotel-scoring-service/` — 3 pliki: nagłówki + docstringi przy
+  funkcjach scoringowych i testach
+- `server/src/` — 27 plików: nagłówki plików + komentarze przy metodach/funkcjach
+  (naprawa błędu TS2769 w `userController.ts` przy okazji)
+
+**Styl komentarzy:** krótko i na temat — co robi plik, co robi metoda.
+Istniejące komentarze pozostały bez zmian.
+
+---
+
 ### Historia commitów Etapu 6:
 26. `ETAP 6.1: Galeria zdjęć hoteli — lightbox, udogodnienia`
 27. `ETAP 6.2: Hierarchiczna struktura folderów zdjęć hoteli - {Miasto}/{Hotel}/plik.jpg`
@@ -738,6 +756,7 @@ użytkownika, nowa trasa `/github-callback` w `App.tsx`.
 35. `ETAP 6.10: Zmiana etykiety pokoju — Apartament → Czteroosobowy`
 36. `ETAP 6.11: Zdjęcia hoteli, poprawki opisów hoteli i pokoi oraz cen`
 37. `ETAP 6.12: Logowanie przez GitHub OAuth`
+38. `ETAP 6.13: Dokumentacja — komentarze w client, server i Clojure`
 
 ---
 

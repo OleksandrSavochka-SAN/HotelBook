@@ -1,3 +1,4 @@
+// Strona rezerwacji — podsumowanie hotelu/pokoju/ceny i potwierdzenie płatności z portfela.
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';

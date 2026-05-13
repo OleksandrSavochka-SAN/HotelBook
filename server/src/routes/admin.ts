@@ -1,3 +1,4 @@
+// Trasy administratora — CRUD hoteli, pokoi, zdjęć i rezerwacji (/api/admin, wymaga roli ADMIN).
 import { Router } from 'express';
 import { AdminController, uploadPhoto } from '../controllers/adminController';
 import { authenticate, requireAdmin } from '../middleware/auth';

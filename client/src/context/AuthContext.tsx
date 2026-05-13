@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+// Kontekst autentykacji — przechowuje użytkownika i token, udostępnia login/register/logout i refreshUser.
+import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
 import api from '../services/api';
 import type { User, LoginRequest, RegisterRequest, AuthResponse } from '../types/auth';
 
@@ -16,10 +17,12 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Odczytuje token JWT z localStorage przy starcie aplikacji.
 function getInitialToken(): string | null {
   return localStorage.getItem('token');
 }
 
+// Odczytuje dane użytkownika z localStorage przy starcie aplikacji.
 function getInitialUser(): User | null {
   const saved = localStorage.getItem('user');
   return saved ? JSON.parse(saved) : null;
@@ -30,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(getInitialToken);
   const [isLoading] = useState(false);
 
+  // Loguje użytkownika — zapisuje token i dane do localStorage.
   const login = async (data: LoginRequest) => {
     const response = await api.post<AuthResponse>('/auth/login', data);
     const { user, token } = response.data;
@@ -40,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(user);
   };
 
+  // Rejestruje nowe konto i od razu loguje użytkownika.
   const register = async (data: RegisterRequest) => {
     const response = await api.post<AuthResponse>('/auth/register', data);
     const { user, token } = response.data;
@@ -50,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(user);
   };
 
+  // Usuwa token i dane użytkownika — wylogowuje.
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -57,7 +63,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  const refreshUser = async () => {
+  // Pobiera aktualne dane profilu z API i aktualizuje stan.
+  const refreshUser = useCallback(async () => {
     try {
       const response = await api.get<{ user: User }>('/auth/profile');
       const updatedUser = response.data.user;
@@ -66,8 +73,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // jeśli token wygasł, interceptor w api.ts przekieruje na /login
     }
-  };
+  }, []);
 
+  // Aktualizuje dane użytkownika lokalnie bez zapytania do API.
   const updateUserLocally = (updates: Partial<User>) => {
     if (!user) return;
     const updated = { ...user, ...updates };

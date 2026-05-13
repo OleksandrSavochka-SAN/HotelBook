@@ -1,3 +1,4 @@
+// Zarządzanie hotelami — tabela z filtrowaniem, zmianą statusu, usuwaniem i eksportem Excel.
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../services/api';

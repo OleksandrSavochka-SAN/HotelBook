@@ -1,3 +1,4 @@
+// Trasy autentykacji — rejestracja, logowanie i profil użytkownika (/api/auth).
 import { Router } from 'express';
 import { AuthController } from '../controllers/authController';
 import { authenticate } from '../middleware/auth';

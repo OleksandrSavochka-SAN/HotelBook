@@ -1,3 +1,4 @@
+// Profil użytkownika — edycja danych osobowych, zarządzanie portfelem i zmiana hasła.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';

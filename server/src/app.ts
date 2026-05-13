@@ -1,3 +1,4 @@
+// Konfiguracja aplikacji Express — rejestracja middleware, tras API i endpointu health check.
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';

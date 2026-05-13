@@ -1,3 +1,4 @@
+// Serwis eksportu — generuje voucher PDF, CSV historii rezerwacji i pliki Excel dla admina.
 import jsPDF from 'jspdf';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';

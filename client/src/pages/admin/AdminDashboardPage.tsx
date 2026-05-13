@@ -1,3 +1,4 @@
+// Dashboard admina — karty statystyk i wykresy Recharts (status, miasta, trend miesięczny, top hotele).
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';

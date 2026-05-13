@@ -1,3 +1,4 @@
+/* Globalne style — import Tailwind CSS oraz drobne nadpisania dla react-datepicker. */
 @import "tailwindcss";
 
 /* Ukryj dni z poprzedniego/następnego miesiąca w react-datepicker */

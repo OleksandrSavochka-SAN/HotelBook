@@ -1,3 +1,4 @@
+// Punkt wejścia serwera — inicjalizuje serwis e-mail i scheduler, nasłuchuje na porcie HTTP.
 import app from './app';
 import { initEmailService } from './services/emailService';
 import { startScheduler } from './services/schedulerService';

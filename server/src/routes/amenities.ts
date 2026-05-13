@@ -1,3 +1,4 @@
+// Trasy udogodnień — pobieranie listy udogodnień hotelowych (/api/amenities).
 import { Router } from 'express';
 import prisma from '../utils/prisma';
 

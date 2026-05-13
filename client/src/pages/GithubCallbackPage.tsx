@@ -1,3 +1,4 @@
+// Strona callback GitHub OAuth — odbiera token z URL, zapisuje go i przekierowuje na stronę główną.
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -19,7 +20,7 @@ export default function GithubCallbackPage() {
     refreshUser().then(() => {
       navigate('/');
     });
-  }, []);
+  }, [navigate, refreshUser]);
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">

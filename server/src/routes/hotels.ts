@@ -1,3 +1,4 @@
+// Trasy hoteli — lista z filtrami, szczegóły i pokoje hotelu (/api/hotels, publiczne endpointy).
 import { Router } from 'express';
 import { HotelController } from '../controllers/hotelController';
 

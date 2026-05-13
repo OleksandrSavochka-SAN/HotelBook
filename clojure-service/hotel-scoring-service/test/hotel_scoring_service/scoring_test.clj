@@ -2,6 +2,9 @@
   (:require [clojure.test :refer [deftest is testing]]
             [hotel-scoring-service.scoring :as s]))
 
+;; Testy jednostkowe silnika scoringowego — sprawdzają gwiazdki, udogodnienia i pełny pipeline.
+
+;; Przykładowe dane testowe: 3 hotele o różnych cenach, gwiazdkach i udogodnieniach.
 (def sample-hotels
   [{:id 1 :name "Hotel A" :stars 5 :min-price 500.0
     :amenities ["WiFi" "Basen"] :reservations-count 20 :city-id 1}

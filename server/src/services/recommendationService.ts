@@ -1,3 +1,4 @@
+// Serwis rekomendacji — przygotowuje dane hoteli i wywołuje mikroserwis Clojure POST /api/score.
 import axios from 'axios';
 import prisma from '../utils/prisma';
 
@@ -13,6 +14,7 @@ interface ScoringHotel {
   'city-id': number;
 }
 
+// Pobiera hotele, buduje preferencje użytkownika i zwraca top-N rekomendacji ze scoring service.
 export async function getRecommendations(userId?: number, topN = 5) {
   // 1. Pobierz hotele aktywne z minimalną ceną i liczbą rezerwacji
   const hotels = await prisma.hotel.findMany({

@@ -1,3 +1,4 @@
+// Górny pasek nawigacyjny — logo, linki, saldo portfela, przycisk Wyloguj i link do panelu admina.
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 

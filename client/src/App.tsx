@@ -1,3 +1,4 @@
+// Główny router aplikacji — definiuje wszystkie ścieżki (publiczne, chronione, admin).
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';

@@ -1,3 +1,4 @@
+// Middleware autentykacji i autoryzacji — weryfikacja tokenów JWT i kontrola ról użytkowników.
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { JwtPayload } from '../types/auth';

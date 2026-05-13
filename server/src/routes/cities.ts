@@ -1,3 +1,4 @@
+// Trasy miast — pobieranie listy dostępnych miast (/api/cities).
 import { Router } from 'express';
 import { getAllCities } from '../controllers/cityController';
 

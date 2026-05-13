@@ -1,3 +1,4 @@
+// Typ Reservation — dane rezerwacji użytkownika z informacjami o pokoju i hotelu.
 export interface Reservation {
   id: number;
   checkIn: string;

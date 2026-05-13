@@ -1,3 +1,4 @@
+// Karta hotelu na liście wyników — zdjęcie, nazwa, gwiazdki, udogodnienia i cena za noc.
 import { Link } from 'react-router-dom';
 import StarRating from './StarRating';
 import type { HotelListItem } from '../types/hotel';

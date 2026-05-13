@@ -1,3 +1,4 @@
+// Picker dat z polską lokalizacją (date-fns/pl), formatem dd.MM.yyyy i walidacją minDate.
 import DatePicker from 'react-datepicker';
 import { pl } from 'date-fns/locale/pl';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -14,6 +15,7 @@ export default function PolishDatePicker({ value, onChange, min, required, class
   const selected = value ? new Date(value + 'T00:00:00') : null;
   const minDate  = min   ? new Date(min   + 'T00:00:00') : undefined;
 
+  // Konwertuje Date na string YYYY-MM-DD bez przesunięcia strefy czasowej.
   const toLocalDateString = (d: Date) => {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -24,7 +26,7 @@ export default function PolishDatePicker({ value, onChange, min, required, class
   return (
     <DatePicker
       selected={selected}
-      onChange={(d) => onChange(d ? toLocalDateString(d) : '')}
+      onChange={(d: Date | null) => onChange(d ? toLocalDateString(d) : '')}
       locale={pl}
       dateFormat="dd.MM.yyyy"
       placeholderText="dd.mm.rrrr"

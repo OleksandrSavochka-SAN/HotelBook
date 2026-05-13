@@ -1,3 +1,4 @@
+// Szczegóły pojedynczej rezerwacji — dane pobytu, przycisk anulacji i pobieranie vouchera PDF.
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';

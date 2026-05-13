@@ -1,3 +1,4 @@
+// Układ panelu administracyjnego — Navbar + boczny sidebar z linkami do sekcji admina.
 import { Link, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 

@@ -1,3 +1,4 @@
+// Strona główna — wyszukiwarka hoteli, kafelki miast i sekcja rekomendacji Clojure.
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';

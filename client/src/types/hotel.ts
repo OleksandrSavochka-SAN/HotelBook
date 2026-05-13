@@ -1,3 +1,4 @@
+// Typy hoteli: City, Amenity, Room, RoomGroup, HotelListItem, HotelDetail i parametry wyszukiwania.
 export interface City {
   id: number;
   name: string;
