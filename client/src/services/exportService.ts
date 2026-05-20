@@ -14,9 +14,7 @@ function removeDiacritics(text: string): string {
   return text.replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, (char) => map[char] || char);
 }
 
-// ============================================================
 // PDF — Voucher rezerwacji
-// ============================================================
 
 interface VoucherData {
   reservationCode: string;
@@ -126,9 +124,7 @@ export function generateVoucherPDF(data: VoucherData): void {
   doc.save(`voucher-${data.reservationCode}.pdf`);
 }
 
-// ============================================================
 // CSV — Eksport historii rezerwacji
-// ============================================================
 
 interface ReservationCSVRow {
   reservationCode: string;
@@ -180,9 +176,7 @@ export function exportReservationsCSV(reservations: ReservationCSVRow[], filenam
   URL.revokeObjectURL(url);
 }
 
-// ============================================================
 // Excel \u2014 pomocnik szeroko\u015Bci kolumn
-// ============================================================
 function autoColWidths(data: (string | number)[][]): XLSX.ColInfo[] {
   if (data.length === 0) return [];
   return data[0].map((_, colIdx) => ({
@@ -190,9 +184,7 @@ function autoColWidths(data: (string | number)[][]): XLSX.ColInfo[] {
   }));
 }
 
-// ============================================================
 // Excel \u2014 eksport hoteli (panel admina)
-// ============================================================
 export interface AdminHotelExportRow {
   id: number;
   name: string;
@@ -227,9 +219,7 @@ export function exportAdminHotelsExcel(hotels: AdminHotelExportRow[], filename =
   XLSX.writeFile(wb, `${filename}.xlsx`);
 }
 
-// ============================================================
 // Excel \u2014 eksport rezerwacji (panel admina)
-// ============================================================
 export interface AdminReservationExportRow {
   reservationCode: string;
   checkIn: string;

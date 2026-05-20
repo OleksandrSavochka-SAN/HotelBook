@@ -8,15 +8,15 @@ interface Props {
 }
 
 export default function AdminRoute({ children }: Props) {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth(); // Pobiera dane zalogowanego użytkownika z AuthContext
 
-  if (!user) {
+  if (!user) { // Przypadek 1: nikt nie jest zalogowany → idź się logować
     return <Navigate to="/login" replace />;
   }
 
-  if (!isAdmin) {
+  if (!isAdmin) { // Przypadek 2: zalogowany, ale nie admin → na stronę główną
     return <Navigate to="/" replace />;
   }
 
-  return <>{children}</>;
+  return <>{children}</>; // Przypadek 3: zalogowany admin → pokaż stronę
 }

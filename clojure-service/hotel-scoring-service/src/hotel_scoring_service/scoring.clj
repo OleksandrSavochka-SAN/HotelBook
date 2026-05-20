@@ -48,9 +48,7 @@
   (if (contains? (set user-cities) (:city-id hotel))
     1.0 0.0))
 
-;; =====================================================
 ;;  KOMBINACJA WYNIKÓW — funkcja wyższego rzędu
-;; =====================================================
 (def default-weights
   {:stars 0.25 :price 0.25 :amenities 0.20
    :popularity 0.15 :history 0.15})
@@ -65,9 +63,7 @@
     0.0
     score-fns))
 
-;; =====================================================
 ;;  PIPELINE: map/filter/reduce
-;; =====================================================
 (defn- aggregate-stats
   "Zbiera min/max ceny i max popularności w jednym przejściu (reduce)."
   [hotels]
@@ -110,9 +106,7 @@
       (recur (insert-sorted sorted (first remaining))
              (rest remaining)))))
 
-;; =====================================================
 ;;  GŁÓWNA FUNKCJA — rekomendacje
-;; =====================================================
 (defn recommend
   "Zwraca top-N hoteli posortowanych malejąco po wyniku."
   [hotels preferences top-n]
